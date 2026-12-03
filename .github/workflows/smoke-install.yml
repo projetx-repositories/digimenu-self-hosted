@@ -1,0 +1,67 @@
+name: Smoke-test self-hosted installation
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published release tag to install (for example v1.0.3)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Validate release and Compose configurations
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^DIGIMENU_RELEASE=//p' deploy/self-hosted/versions.env)"
+          test "$RELEASE_TAG" = "v$version"
+          mkdir -p "$RUNNER_TEMP/verified-release"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/verified-release"
+          node scripts/verify-self-hosted-export.mjs "$RUNNER_TEMP/verified-release"
+          cd deploy/self-hosted
+          node scripts/generate-secrets.mjs .env.secrets
+          cp digimenu.env.example digimenu.env
+          cat versions.env .env.secrets digimenu.env > .env
+          docker compose --env-file .env -f docker-compose.yml config --quiet
+          docker compose --env-file .env -f docker-compose.dokploy.yml config --quiet
+      - name: Install with the documented command
+        run: bash deploy/self-hosted/install-self-hosted.sh
+      - name: Check the client site and Supabase gateway
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 90); do
+            if curl -fsS http://localhost:8080/healthz >/dev/null; then break; fi
+            sleep 3
+          done
+          curl -fsS http://localhost:8080/healthz >/dev/null
+          curl -fsS http://localhost:8080/setup >/dev/null
+          curl -fsS http://localhost:8080/auth/v1/health >/dev/null
+      - name: Re-run installation without losing the running service
+        run: |
+          set -euo pipefail
+          bash deploy/self-hosted/install-self-hosted.sh
+          curl -fsS http://localhost:8080/healthz >/dev/null
+      - name: Show service status if installation fails
+        if: failure()
+        run: |
+          cd deploy/self-hosted
+          if test -f .env; then docker compose --env-file .env -f docker-compose.yml ps; fi
+      - name: Remove temporary test volumes
+        if: always()
+        run: |
+          cd deploy/self-hosted
+          if test -f .env; then docker compose --env-file .env -f docker-compose.yml down -v --remove-orphans; fi

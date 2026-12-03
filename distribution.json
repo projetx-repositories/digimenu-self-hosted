@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.2",
-  "sourceRevision": "13b0e7c666692c57a50ea29456731fa769082c65",
+  "releaseVersion": "1.0.3",
+  "sourceRevision": "6bd3b37c09e61df361939d9abc060768af3006f3",
   "files": [
     {
       "path": ".dockerignore",
@@ -10,6 +10,10 @@
     {
       "path": ".github/workflows/publish-images.yml",
       "sha256": "08187131386e4c930ebf884217fc701b67dd020ff2fd78cd232ddb53723ba579"
+    },
+    {
+      "path": ".github/workflows/smoke-install.yml",
+      "sha256": "689c4e51ac5950f1cb80c48767b1bbb8ffef2deb709add953fa9a0c53aeaac6f"
     },
     {
       "path": ".gitignore",
@@ -77,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "29431f0cb882bc515987dd8beb49e4838d5413bab5a8213b2338c1ae9aa509cd"
+      "sha256": "e3a43e675bf309a79192c17118baadf5f4779916728472d50cc9fb3200e7387b"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
