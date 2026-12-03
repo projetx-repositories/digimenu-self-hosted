@@ -59,7 +59,11 @@ jobs:
         if: failure()
         run: |
           cd deploy/self-hosted
-          if test -f .env; then docker compose --env-file .env -f docker-compose.yml ps; fi
+          if test -f .env; then
+            docker compose --env-file .env -f docker-compose.yml ps
+            docker compose --env-file .env -f docker-compose.yml logs --no-color --tail=100 db \
+              | sed -E 's/[[:alnum:]]{24,}/[REDACTED]/g'
+          fi
       - name: Remove temporary test volumes
         if: always()
         run: |
