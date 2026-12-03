@@ -1,11 +1,11 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.0",
-  "sourceRevision": "48e5b761bac9c4fa933af6ea107af3213cef9dee",
+  "releaseVersion": "1.0.1",
+  "sourceRevision": "4849aa683667d54628296c294a503e68fa81924d",
   "files": [
     {
       "path": ".github/workflows/publish-images.yml",
-      "sha256": "54e004f5acc5811f4471932291f01afc56a3a171731896a96065e855fea1f29c"
+      "sha256": "1dcc4e67954bf2babfae24a2a9ec5e5a36296cffa5dd7e14bb5c3f188a24dab4"
     },
     {
       "path": ".gitignore",
@@ -73,7 +73,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "80b850d5b9817503accdc31978ce7942ba9f81145807541cc409457c5b2ec9b0"
+      "sha256": "d2f0dd4582c54fb318d6f5de8cec1973c694ce255a4ca4cc86daaa422e00150e"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -109,7 +109,7 @@
     },
     {
       "path": "package-lock.json",
-      "sha256": "8487706bbfa449629ea9a0e4e1c7b03a67a3e0e31cefec93862118dde83e869a"
+      "sha256": "2eaebeeeb7fa8684d2deb5559ed57badbfb425ebd8fda920612ffabe5c8e072b"
     },
     {
       "path": "package.json",
@@ -222,6 +222,10 @@
     {
       "path": "README.md",
       "sha256": "0a0a6e13eb2214a48a7463217ddc55c77f11c4b2351b420c0b40de854abc21ad"
+    },
+    {
+      "path": "scripts/verify-self-hosted-export.mjs",
+      "sha256": "aa40de33722dc05178bc614182afdb23a527cefdc678e79fe820e17ead8e7575"
     },
     {
       "path": "src/App.tsx",
@@ -441,7 +445,7 @@
     },
     {
       "path": "src/components/admin/TableSessionsPanel.tsx",
-      "sha256": "229ee29dae4d6cf447b9e3104e7f1464f95ac444c8c1bac1dc9987d54e0eb9f5"
+      "sha256": "5ecb3ad11de1c9b642c07071d90fbc8c8bbd025b29eef9a58eb01a59b4a86ced"
     },
     {
       "path": "src/components/admin/TablesLoadingSkeleton.tsx",
@@ -1021,7 +1025,7 @@
     },
     {
       "path": "src/features/client-theme/styleTokens.ts",
-      "sha256": "d16c29c0be9d5f6cb4ccadd98c3b607f920c1734b1e76c7f1bcad5e8701ad88c"
+      "sha256": "7aaccb55f0102013b6a36b6ac1dbfe8e4858e4a37dea7200f741cb7611307edf"
     },
     {
       "path": "src/features/menu-composition/rules.ts",
@@ -1225,7 +1229,7 @@
     },
     {
       "path": "src/integrations/supabase/types.ts",
-      "sha256": "0c51a5629ab9315956c07694878d559d87d0a2a989c1a385c774b1811cc2a7bc"
+      "sha256": "5181a182bda4bc6dd2af6db2c810529e6710400af174939aa6fb8ebb759bf60d"
     },
     {
       "path": "src/lib/queryKeys.ts",
@@ -1317,7 +1321,7 @@
     },
     {
       "path": "src/pages/service-pass.css",
-      "sha256": "b080512538dbb39af850d009f3cd3279eabbeab1c983e4b90f8e2ce5b231c751"
+      "sha256": "b303e34894796f2cd92c01c767478ad98d36df646fd3e90946584c735f4d2a40"
     },
     {
       "path": "src/pages/ServiceMotion.tsx",
@@ -1325,7 +1329,7 @@
     },
     {
       "path": "src/pages/ServicePass.tsx",
-      "sha256": "d0787f5eadd649fd18b8e82a1ce61ce332fb06041ec7ce262a9ae333eea3dbb1"
+      "sha256": "b18e7a345205efa3fa6c3f9bb69bf4fd05e66cbb9e4bbd4f93a48df510179c51"
     },
     {
       "path": "src/pages/Settings.tsx",
@@ -1445,7 +1449,7 @@
     },
     {
       "path": "src/services/tableSessionService.ts",
-      "sha256": "019b565c79c6b489c53e08f7109f5ee0fca320092a349aacda9abe6c17b1f556"
+      "sha256": "c77015760e26295708c83cefe2f111e1c35f1fcce3444c4b06ec62bff708598b"
     },
     {
       "path": "src/services/variantService.ts",
@@ -1689,7 +1693,7 @@
     },
     {
       "path": "supabase/migrations/20261126235000_shared_table_sessions.sql",
-      "sha256": "4397fd96e2e150cd1065fa924797fe513c06fe04c7b99a451cddebe5748958f3"
+      "sha256": "79d04b660d26d89a31400b6e268c8d05523b8d2cbb87317cdd889831935e29f0"
     },
     {
       "path": "supabase/migrations/20261127001000_dine_in_manual_approval.sql",
@@ -1729,7 +1733,7 @@
     },
     {
       "path": "supabase/migrations/20261128120000_prevent_settlement_with_active_orders.sql",
-      "sha256": "39dcfbb7fae20e23c6d78a9624789d45414808900fa71b1ff657922925974ce1"
+      "sha256": "ad37afeaa86c66c32090a3d32b9e29a5891144be11dd7580e1493254d6a6bf35"
     },
     {
       "path": "supabase/migrations/20261128121000_allow_forward_status_on_paid_orders.sql",
@@ -1741,7 +1745,7 @@
     },
     {
       "path": "supabase/migrations/20261129120000_menu_option_types.sql",
-      "sha256": "5bd0a243a1513d45e27460e5f8fbfb50a3f395823479d87ca108a931d63b1836"
+      "sha256": "8a7689183a105e3af951dc6aa7fb323d85ce44f8f3562fa954078454b8386e4b"
     },
     {
       "path": "supabase/migrations/20261129140000_expire_empty_table_sessions.sql",

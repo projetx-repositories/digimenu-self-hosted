@@ -3,6 +3,12 @@ name: Build self-hosted images
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing published release tag (for example v1.0.0)
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -11,8 +17,12 @@ permissions:
 jobs:
   images:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -21,13 +31,16 @@ jobs:
         id: release
         run: |
           set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/verified-release"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/verified-release"
+          node scripts/verify-self-hosted-export.mjs "$RUNNER_TEMP/verified-release"
           npm ci
           npx tsc -p tsconfig.app.json --noEmit
           npm run lint
           npm run build
           version="$(sed -n 's/^DIGIMENU_RELEASE=//p' deploy/self-hosted/versions.env)"
           test -n "$version" && test "$version" != '0.0.0-local'
-          test "$GITHUB_REF_NAME" = "v$version"
+          test "$RELEASE_TAG" = "v$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "owner=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@v3
