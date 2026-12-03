@@ -49,7 +49,9 @@ jobs:
           done
           curl -fsS http://localhost:8080/healthz >/dev/null
           curl -fsS http://localhost:8080/setup >/dev/null
-          curl -fsS http://localhost:8080/auth/v1/health >/dev/null
+          anon_key="$(sed -n 's/^ANON_KEY=//p' deploy/self-hosted/.env.secrets)"
+          test -n "$anon_key"
+          curl -fsS -H "apikey: $anon_key" http://localhost:8080/auth/v1/health >/dev/null
       - name: Re-run installation without losing the running service
         run: |
           set -euo pipefail
