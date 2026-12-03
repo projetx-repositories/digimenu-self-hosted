@@ -1,0 +1,58 @@
+@media (max-width: 960px) {
+  .admin-menu-records,
+  .admin-menu-records tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-menu-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-menu-records tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 16px;
+    align-items: end;
+  }
+
+  .admin-menu-records td {
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-menu-records td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .admin-menu-records td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    color: hsl(var(--muted-foreground));
+    font-size: 0.75rem;
+  }
+
+  .admin-menu-records td:last-child {
+    text-align: right;
+  }
+
+  .admin-menu-records td:nth-child(4) button,
+  .admin-menu-records td:last-child button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .admin-menu-records td:last-child {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}

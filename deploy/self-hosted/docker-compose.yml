@@ -1,0 +1,441 @@
+name: digimenu
+services:
+  reverse-proxy:
+    image: ${CADDY_IMAGE:-caddy:2.8.4-alpine}
+    restart: unless-stopped
+    ports:
+      - ${HTTP_PORT:-8080}:80
+      - ${HTTPS_PORT:-8443}:443
+      - ${HTTPS_PORT:-8443}:443/udp
+      - ${STUDIO_BIND_ADDRESS:-127.0.0.1}:${STUDIO_PORT:-3000}:3000
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost:8080}
+      STUDIO_SITE_ADDRESS: ${STUDIO_SITE_ADDRESS:-http://:3000}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      digimenu-web:
+        condition: service_healthy
+      kong:
+        condition: service_healthy
+    networks:
+      - digimenu-edge
+  digimenu-web:
+    build:
+      context: ../..
+      dockerfile: deploy/self-hosted/web/Dockerfile
+      args:
+        NODE_BASE_IMAGE: ${NODE_BASE_IMAGE:-node:20.18.1-alpine}
+        NGINX_UNPRIVILEGED_IMAGE: ${NGINX_UNPRIVILEGED_IMAGE:-nginxinc/nginx-unprivileged:1.27.3-alpine}
+    image: ${DIGIMENU_WEB_IMAGE:-digimenu/web:1.0.0}
+    restart: unless-stopped
+    environment:
+      APP_EDITION: self_hosted
+      PUBLIC_SUPABASE_URL: self
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      STOREFRONT_DOMAIN: ${STOREFRONT_DOMAIN:-}
+      DEPLOYMENT_MODE: single
+      INITIAL_RESTAURANT_SLUG: ${INITIAL_RESTAURANT_SLUG:-mon-restaurant}
+      PUBLIC_SIGNUP_ENABLED: "false"
+      MEDIA_PROVIDER: ${MEDIA_PROVIDER:-supabase}
+      IMGPROXY_TRANSFORM_ENABLED: ${IMGPROXY_TRANSFORM_ENABLED:-true}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_UPLOAD_PRESET: ${CLOUDINARY_UPLOAD_PRESET:-}
+      CUSTOM_MEDIA_UPLOAD_URL: ${CUSTOM_MEDIA_UPLOAD_URL:-}
+      CUSTOM_MEDIA_PUBLIC_TOKEN: ${CUSTOM_MEDIA_PUBLIC_TOKEN:-}
+      PHONE_VALIDATION_MODE: ${PHONE_VALIDATION_MODE:-e164}
+      PHONE_VALIDATION_REGEX: ${PHONE_VALIDATION_REGEX:-}
+      DEFAULT_PHONE_DIAL_CODE: ${DEFAULT_PHONE_DIAL_CODE:-+242}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    depends_on:
+      digimenu-bootstrap:
+        condition: service_completed_successfully
+    networks:
+      - digimenu-edge
+  kong:
+    image: ${KONG_IMAGE:-kong:2.8.1}
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - >
+        sed -e "s|\$$SUPABASE_ANON_KEY|$${SUPABASE_ANON_KEY}|g" \
+            -e "s|\$$SUPABASE_SERVICE_ROLE_KEY|$${SUPABASE_SERVICE_ROLE_KEY}|g" \
+            -e "s|\$$DASHBOARD_USERNAME|$${DASHBOARD_USERNAME}|g" \
+            -e "s|\$$DASHBOARD_PASSWORD|$${DASHBOARD_PASSWORD}|g" \
+            /home/kong/temp.yml > /home/kong/kong.yml
+        exec /docker-entrypoint.sh kong docker-start
+    environment:
+      KONG_DATABASE: off
+      KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: request-transformer,cors,key-auth,acl,basic-auth
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      DASHBOARD_USERNAME: ${DASHBOARD_USERNAME:-supabase}
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD}
+    volumes:
+      - ./kong/kong.yml:/home/kong/temp.yml:ro
+    healthcheck:
+      test:
+        - CMD
+        - kong
+        - health
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    depends_on:
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_started
+      storage:
+        condition: service_healthy
+      studio:
+        condition: service_started
+    networks:
+      - digimenu-edge
+      - supabase-service-net
+  auth:
+    image: ${GOTRUE_IMAGE:-supabase/gotrue:v2.164.0}
+    restart: unless-stopped
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      GOTRUE_SITE_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      GOTRUE_URI_ALLOW_LIST: "*"
+      GOTRUE_DISABLE_SIGNUP: ${DISABLE_GOTRUE_SIGNUP:-false}
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: ${JWT_EXPIRY:-3600}
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: ${MAILER_AUTOCONFIRM:-true}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_ADMIN_EMAIL:-noreply@digimenu.local}
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_SENDER_NAME: ${SMTP_SENDER_NAME:-DigiMenu}
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://127.0.0.1:9999/health
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - supabase-service-net
+      - db-internal
+  rest:
+    image: ${POSTGREST_IMAGE:-postgrest/postgrest:v12.2.3}
+    restart: unless-stopped
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      PGRST_DB_SCHEMAS: public,storage
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_APP_SETTINGS_JWT_SECRET: ${JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: ${JWT_EXPIRY:-3600}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - supabase-service-net
+      - db-internal
+  realtime:
+    image: ${REALTIME_IMAGE:-supabase/realtime:v2.33.58}
+    hostname: realtime-dev.supabase-realtime
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB:-postgres}
+      DB_AFTER_CONNECT_QUERY: SET search_path TO _realtime
+      DB_ENC_KEY: supabaserealtime
+      API_JWT_SECRET: ${JWT_SECRET}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      DNS_NODES: "''"
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      supabase-service-net:
+        aliases:
+          - realtime-dev.supabase-realtime
+      db-internal: {}
+  storage:
+    image: ${STORAGE_IMAGE:-supabase/storage-api:v1.11.13}
+    restart: unless-stopped
+    environment:
+      ANON_KEY: ${ANON_KEY}
+      SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://rest:3000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      FILE_SIZE_LIMIT: 52428800
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-file}
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      TENANT_ID: ${STORAGE_TENANT_ID:-stub}
+      REGION: ${S3_REGION:-stub}
+      GLOBAL_S3_BUCKET: ${S3_BUCKET_NAME:-stub}
+      GLOBAL_S3_ENDPOINT: ${S3_ENDPOINT:-}
+      GLOBAL_S3_PROTOCOL: ${S3_PROTOCOL:-https}
+      GLOBAL_S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-true}
+      TUS_ALLOW_S3_TAGS: "false"
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      ENABLE_IMAGE_TRANSFORMATION: "true"
+      IMGPROXY_URL: http://imgproxy:5001
+    volumes:
+      - storage-data:/var/lib/storage
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - --no-verbose
+        - --tries=1
+        - --spider
+        - http://127.0.0.1:5000/status
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      db:
+        condition: service_healthy
+      rest:
+        condition: service_started
+      imgproxy:
+        condition: service_healthy
+    networks:
+      - supabase-service-net
+      - db-internal
+  imgproxy:
+    image: ${IMGPROXY_IMAGE:-darthsim/imgproxy:v3.8.0}
+    restart: unless-stopped
+    environment:
+      IMGPROXY_BIND: :5001
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /
+      IMGPROXY_USE_ETAG: "true"
+      IMGPROXY_ENABLE_WEBP_DETECTION: "true"
+      IMGPROXY_USE_S3: ${IMGPROXY_USE_S3:-false}
+      IMGPROXY_S3_ENDPOINT: ${S3_ENDPOINT:-}
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+      AWS_REGION: ${S3_REGION:-auto}
+    volumes:
+      - storage-data:/var/lib/storage:ro
+    healthcheck:
+      test:
+        - CMD
+        - imgproxy
+        - health
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks:
+      - supabase-service-net
+  meta:
+    image: ${PG_META_IMAGE:-supabase/postgres-meta:v0.84.2}
+    restart: unless-stopped
+    environment:
+      PG_META_PORT: 8080
+      PG_META_DB_HOST: db
+      PG_META_DB_PORT: 5432
+      PG_META_DB_NAME: ${POSTGRES_DB:-postgres}
+      PG_META_DB_USER: supabase_admin
+      PG_META_DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - supabase-service-net
+      - db-internal
+  studio:
+    image: ${STUDIO_IMAGE:-supabase/studio:20241202-71e5240}
+    restart: unless-stopped
+    environment:
+      STUDIO_PG_META_URL: http://meta:8080
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      DEFAULT_ORGANIZATION_NAME: DigiMenu
+      DEFAULT_PROJECT_NAME: DigiMenu Self-Hosted
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_PUBLIC_URL: ${PUBLIC_APP_URL:-http://localhost:8080}
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_KEY: ${SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+    depends_on:
+      meta:
+        condition: service_started
+    networks:
+      - supabase-service-net
+  functions:
+    image: ${EDGE_RUNTIME_IMAGE:-supabase/edge-runtime:v1.65.3}
+    restart: unless-stopped
+    command:
+      - start
+      - --main-service
+      - /home/deno/functions/main
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SUPABASE_URL: http://kong:8000
+      SUPABASE_ANON_KEY: ${ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      SUPABASE_DB_URL: postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      ALLOWED_ORIGIN: ${ALLOWED_ORIGIN:-*}
+      PHONE_VALIDATION_REGEX: ${PHONE_VALIDATION_REGEX:-}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      STOREFRONT_DOMAIN: ${STOREFRONT_DOMAIN:-}
+      STUDIO_DOMAIN: ${STUDIO_DOMAIN:-}
+    volumes:
+      - ../../supabase/functions:/home/deno/functions:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - supabase-service-net
+      - db-internal
+  db:
+    image: ${POSTGRES_IMAGE:-supabase/postgres:15.8.1.060}
+    restart: unless-stopped
+    command:
+      - postgres
+      - -c
+      - config_file=/etc/postgresql/postgresql.conf
+      - -c
+      - log_min_messages=fatal
+      - -c
+      - cron.database_name=${POSTGRES_DB:-postgres}
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-postgres}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXP: ${JWT_EXPIRY:-3600}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./postgres/init/99-digimenu-init.sh:/docker-entrypoint-initdb.d/99-digimenu-init.sh:ro
+    healthcheck:
+      test:
+        - CMD
+        - pg_isready
+        - -U
+        - postgres
+        - -h
+        - 127.0.0.1
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    networks:
+      - db-internal
+  digimenu-bootstrap:
+    build:
+      context: ../..
+      dockerfile: deploy/self-hosted/bootstrap/Dockerfile
+      args:
+        NODE_BASE_IMAGE: ${NODE_BASE_IMAGE:-node:20.18.1-alpine}
+    image: ${DIGIMENU_BOOTSTRAP_IMAGE:-digimenu/bootstrap:1.0.0}
+    restart: no
+    environment:
+      DATABASE_URL: postgres://supabase_admin:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-postgres}
+      SUPABASE_INTERNAL_URL: http://kong:8000
+      SUPABASE_SERVICE_ROLE_KEY: ${SERVICE_ROLE_KEY}
+      APP_EDITION: self_hosted
+      INITIAL_SETUP_TOKEN: ${INITIAL_SETUP_TOKEN:?Generate an initial setup token}
+      ADMIN_DOMAIN: ${ADMIN_DOMAIN:-}
+      STOREFRONT_DOMAIN: ${STOREFRONT_DOMAIN:-}
+      INSTALL_DEMO_DATA: ${INSTALL_DEMO_DATA:-false}
+      DEPLOYMENT_MODE: single
+      PUBLIC_SIGNUP_ENABLED: "false"
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-}
+      INITIAL_IS_SUPER_ADMIN: ${INITIAL_IS_SUPER_ADMIN:-true}
+      INITIAL_RESTAURANT_NAME: ${INITIAL_RESTAURANT_NAME:-Mon Restaurant}
+      INITIAL_RESTAURANT_SLUG: ${INITIAL_RESTAURANT_SLUG:-mon-restaurant}
+      INITIAL_RESTAURANT_CURRENCY: ${INITIAL_RESTAURANT_CURRENCY:-FCFA}
+      INITIAL_RESTAURANT_PUBLISHED: ${INITIAL_RESTAURANT_PUBLISHED:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+      kong:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+      storage:
+        condition: service_healthy
+    networks:
+      - supabase-service-net
+      - db-internal
+  digimenu-backup:
+    profiles:
+      - backup
+    image: ${POSTGRES_IMAGE:-supabase/postgres:15.8.1.060}
+    restart: unless-stopped
+    entrypoint:
+      - /bin/bash
+      - /usr/local/bin/backup-loop.sh
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: supabase_admin
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-postgres}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+      BACKUP_INTERVAL_SECONDS: ${BACKUP_INTERVAL_SECONDS:-86400}
+    volumes:
+      - ./scripts/backup-loop.sh:/usr/local/bin/backup-loop.sh:ro
+      - storage-data:/var/lib/storage:ro
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - db-internal
+networks:
+  digimenu-edge:
+    driver: bridge
+  supabase-service-net:
+    driver: bridge
+  db-internal:
+    driver: bridge
+    internal: true
+volumes:
+  ? db-data
+  ? storage-data
+  ? caddy-data
+  ? caddy-config

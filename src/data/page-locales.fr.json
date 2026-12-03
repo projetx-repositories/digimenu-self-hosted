@@ -1,0 +1,184 @@
+{
+  "home": {
+    "hero": {
+      "titlePrefix": "La",
+      "titleHighlight": "Sapidité",
+      "subtitle": "Une expérience culinaire inoubliable à Brazzaville",
+      "description": "Découvrez l'excellence de notre chef passionné qui sublime les saveurs authentiques du Congo avec des ingrédients locaux de première qualité. Une cuisine qui raconte l'histoire de notre riche patrimoine gastronomique.",
+      "primaryCta": "Découvrir le Menu",
+      "secondaryCta": "Réservation Hôtel",
+      "discoverMore": "Découvrir plus",
+      "imageAltTemplate": "Restaurant La Sapidité - Image {{index}}"
+    },
+    "featured": {
+      "sectionTitle": "Nos plats signatures",
+      "menuLinkDesktop": "Voir le menu",
+      "menuLinkMobile": "Menu",
+      "emptyStateTitle": "Aucun plat signature disponible pour le moment.",
+      "emptyStateAction": "Découvrir notre menu complet"
+    },
+    "cta": {
+      "title": "Prêt à découvrir nos saveurs ?",
+      "description": "Commandez en ligne ou visitez-nous aujourd'hui pour vivre une expérience culinaire exceptionnelle.",
+      "button": "Explorer notre menu"
+    },
+    "fallbackFeaturedItems": [
+      {
+        "id": "fallback-1",
+        "name": "Poulet Moambé",
+        "description": "Poulet mijoté dans une sauce à la pâte d'arachide et à l'huile de palme, accompagné de riz."
+      },
+      {
+        "id": "fallback-2",
+        "name": "Saka Saka",
+        "description": "Feuilles de manioc pilées et cuisinées avec du poisson fumé et de l'huile de palme."
+      },
+      {
+        "id": "fallback-3",
+        "name": "Tilapia grillé",
+        "description": "Poisson tilapia frais grillé, servi avec du piment et des bananes plantains."
+      }
+    ]
+  },
+  "reservation": {
+    "hero": {
+      "titlePrefix": "Réservation",
+      "titleHighlight": "Hôtel",
+      "subtitle": "Séjournez dans notre hôtel partenaire à Ouenzé"
+    },
+    "mainCard": {
+      "title": "Séjour tout compris avec service taxi",
+      "description": "Vous avez la possibilité de réserver une chambre dans notre hôtel partenaire situé à Ouenzé, proche du Poste de police. Un taxi viendra vous chercher gratuitement pour vous amener à notre restaurant La Sapidité et vous reconduira à l'hôtel après votre repas.",
+      "button": "Réserver maintenant"
+    },
+    "gallery": {
+      "title": "Nos chambres d'hôtel",
+      "imageAltTemplate": "Chambre d'hôtel {{index}}"
+    },
+    "services": {
+      "title": "Services inclus",
+      "items": [
+        {
+          "title": "Chambres confortables",
+          "description": "Chambres modernes avec tout le confort"
+        },
+        {
+          "title": "WiFi gratuit",
+          "description": "Internet haut débit dans tout l'établissement"
+        },
+        {
+          "title": "Petit-déjeuner",
+          "description": "Petit-déjeuner continental inclus"
+        },
+        {
+          "title": "Service taxi",
+          "description": "Transport gratuit depuis/vers notre restaurant"
+        },
+        {
+          "title": "Sécurité 24h/24",
+          "description": "Surveillance et sécurité assurées"
+        }
+      ]
+    },
+    "contact": {
+      "title": "Informations de l'hôtel",
+      "hotelName": "Hôtel Partenaire Ouenzé",
+      "address": "Ouenzé, proche du Poste de police, Brazzaville",
+      "phone": "+242 06 651 23 45",
+      "transportInfo": "Service taxi gratuit vers La Sapidité inclus",
+      "button": "Appeler pour réserver"
+    }
+  },
+  "about": {
+    "hero": {
+      "title": "Notre Histoire",
+      "description": "Découvrez l'histoire passionnante de La Sapidité, un restaurant qui célèbre l'authenticité et l'excellence de la cuisine congolaise depuis 2020."
+    },
+    "mission": {
+      "title": "Notre Mission",
+      "paragraphs": [
+        "Fondé en 2020 à Brazzaville, LA SAPIDITÉ est né de la passion de notre chef pour la cuisine congolaise traditionnelle. Notre mission est de célébrer l'héritage culinaire du Congo tout en l'adaptant aux goûts contemporains.",
+        "Nous sélectionnons soigneusement des ingrédients locaux de la plus haute qualité pour créer des plats qui racontent l'histoire de notre culture gastronomique."
+      ],
+      "imageAlt": "Notre restaurant"
+    },
+    "values": {
+      "title": "Nos Valeurs",
+      "items": [
+        {
+          "title": "Passion",
+          "description": "Chaque plat est préparé avec amour et dévouement pour offrir une expérience culinaire exceptionnelle."
+        },
+        {
+          "title": "Excellence",
+          "description": "Nous nous engageons à maintenir les plus hauts standards de qualité dans tous les aspects de notre service."
+        },
+        {
+          "title": "Communauté",
+          "description": "Nous valorisons nos relations avec nos clients et notre communauté locale, créant des liens durables."
+        }
+      ]
+    },
+    "cta": {
+      "title": "Rejoignez-nous pour une expérience unique",
+      "description": "Venez découvrir nos saveurs authentiques et laissez-vous transporter par la richesse de notre cuisine traditionnelle.",
+      "primaryButton": "Découvrir le Menu",
+      "secondaryButton": "Nous Contacter"
+    }
+  },
+  "contact": {
+    "toast": {
+      "successTitle": "Votre message a été envoyé avec succès!",
+      "successDescription": "Nous vous répondrons dans les plus brefs délais."
+    },
+    "hero": {
+      "title": "Contactez-nous",
+      "description": "Pour toute question ou réservation, notre équipe est disponible pour vous répondre."
+    },
+    "form": {
+      "title": "Envoyez-nous un message",
+      "description": "Nous vous répondons généralement dans la journée.",
+      "fields": {
+        "name": {
+          "label": "Nom et prénom",
+          "placeholder": "Votre nom complet"
+        },
+        "email": {
+          "label": "Email",
+          "placeholder": "votre.email@exemple.com"
+        },
+        "phone": {
+          "label": "Téléphone",
+          "placeholder": "+242061234567"
+        },
+        "message": {
+          "label": "Message",
+          "placeholder": "Comment pouvons-nous vous aider ?"
+        }
+      },
+      "submitButton": "Envoyer le message"
+    },
+    "info": {
+      "title": "Informations de contact",
+      "addressTitle": "Adresse",
+      "address": "1234 Avenue de la République, Brazzaville, Congo",
+      "phoneTitle": "Téléphone",
+      "phone": "+242 XX XXX XXX",
+      "emailTitle": "Email",
+      "email": "info@lasapidite.com",
+      "hoursTitle": "Heures d'ouverture",
+      "hoursWeek": "Lun-Ven : 11h30 - 23h00",
+      "hoursWeekend": "Sam-Dim : 12h00 - 00h00",
+      "socialTitle": "Réseaux sociaux",
+      "mapTitle": "Notre emplacement",
+      "mapPlaceholder": "Carte Google Maps",
+      "socialAriaFacebook": "Facebook",
+      "socialAriaInstagram": "Instagram"
+    },
+    "cta": {
+      "title": "Prêt à goûter nos saveurs ?",
+      "description": "Commandez en ligne en quelques clics.",
+      "primaryButton": "Commander"
+    }
+  }
+}

@@ -1,0 +1,49 @@
+# Editor files
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Keep package-lock.json so browser and CI installs use the same dependencies.
+yarn.lock
+pnpm-lock.yaml
+
+# Vite cache
+.vite/
+
+# TypeScript
+*.tsbuildinfo
+
+# Node modules
+node_modules/
+
+# Build output
+dist/
+.release-test/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Self-hosted instance secrets, local operator config & backups
+deploy/self-hosted/digimenu.env
+deploy/self-hosted/.env
+deploy/self-hosted/.env.secrets
+deploy/self-hosted/backups/
+
+# Supabase local temp state
+supabase/.temp/
+
+# Execution-plan scratch artifacts
+.superpowers/sdd/

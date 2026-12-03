@@ -1,0 +1,55 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { useTenant } from "@/contexts/TenantContext";
+
+const DEFAULT_DESCRIPTION = "DigiMenu permet aux restaurants de présenter leur menu et de recevoir des commandes en ligne.";
+
+function getPageLabel(pathname: string): string | null {
+  if (pathname === "/") return "Menu digital et commandes pour restaurants";
+  if (pathname.startsWith("/admin/dashboard")) return "Tableau de bord";
+  if (pathname.startsWith("/admin/orders")) return "Commandes";
+  if (pathname.startsWith("/admin/menu")) return "Carte";
+  if (pathname.startsWith("/admin/tables")) return "Tables";
+  if (pathname.startsWith("/admin/personnalisation")) return "Personnalisation";
+  if (pathname.startsWith("/admin/settings/perimetre")) return "Périmètre du restaurant";
+  if (pathname.startsWith("/admin/settings")) return "Paramètres";
+  if (pathname.startsWith("/admin/signup")) return "Créer un compte";
+  if (pathname.startsWith("/admin")) return "Administration";
+  if (pathname.endsWith("/contact")) return "Contact";
+  if (pathname.includes("/tracking/") || pathname.endsWith("/suivi")) return "Suivi de commande";
+  if (pathname.endsWith("/commander") || /^\/r\/[^/]+\/?$/.test(pathname)) return "Commander";
+  return null;
+}
+
+function setMetaContent(attribute: "name" | "property", key: string, content: string) {
+  let element = document.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`);
+  if (!element) {
+    element = document.createElement("meta");
+    element.setAttribute(attribute, key);
+    document.head.appendChild(element);
+  }
+  element.content = content;
+}
+
+const DocumentMetadata = () => {
+  const { pathname } = useLocation();
+  const { restaurant } = useTenant();
+
+  useEffect(() => {
+    const pageLabel = getPageLabel(pathname);
+    const isAdmin = pathname.startsWith("/admin");
+    const title = restaurant?.name && !isAdmin
+      ? `${pageLabel ? `${pageLabel} — ` : ""}${restaurant.name} | DigiMenu`
+      : `${pageLabel ? `${pageLabel} | ` : ""}DigiMenu`;
+    const description = restaurant?.description?.trim() || DEFAULT_DESCRIPTION;
+
+    document.title = title;
+    setMetaContent("name", "description", description);
+    setMetaContent("property", "og:title", title);
+    setMetaContent("property", "og:description", description);
+  }, [pathname, restaurant?.name, restaurant?.description]);
+
+  return null;
+};
+
+export default DocumentMetadata;

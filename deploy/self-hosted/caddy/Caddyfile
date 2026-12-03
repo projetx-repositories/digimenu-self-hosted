@@ -1,0 +1,74 @@
+# ==============================================================================
+# Caddy 2 — Multi-Domain HTTPS & On-Demand TLS Entrypoint (Self-Hosted & SaaS)
+# Automatically issues Let's Encrypt certificates for configured platform domains,
+# restaurant subdomains (<slug>.<base_domain>), and custom domains (menu.resto.com)
+# verified dynamically against PostgreSQL via /functions/v1/verify-domain.
+# ==============================================================================
+{
+	admin off
+	on_demand_tls {
+		ask http://kong:8000/functions/v1/verify-domain
+	}
+}
+
+(digimenu_routes) {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(self), geolocation=(self), microphone=()"
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://widget.cloudinary.com https://upload-widget.cloudinary.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: http: https:; connect-src 'self' http: https: ws: wss: https://api.cloudinary.com https://services.arcgisonline.com https://tile.openstreetmap.org; frame-src 'self' https://upload-widget.cloudinary.com https://widget.cloudinary.com; object-src 'none'; base-uri 'self';"
+		-Server
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	@supabase_api {
+		path /auth/v1* /rest/v1* /realtime/v1* /storage/v1* /functions/v1*
+	}
+	handle @supabase_api {
+		reverse_proxy kong:8000 {
+			header_up Host {host}
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-Proto {scheme}
+		}
+	}
+
+	handle {
+		reverse_proxy digimenu-web:8080
+	}
+}
+
+# 1. HTTP Listener (local/IP access, healthchecks & ACME HTTP-01 challenge)
+http://:80 {
+	import digimenu_routes
+}
+
+# 2. Multi-Domain Automatic HTTPS Listener (On-Demand TLS verified against PostgreSQL)
+https:// {
+	tls {
+		on_demand
+	}
+	import digimenu_routes
+}
+
+# 3. Dashboard Supabase Studio (Protected by Kong Basic Auth: DASHBOARD_USERNAME / DASHBOARD_PASSWORD)
+{$STUDIO_SITE_ADDRESS:http://:3000} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy kong:8000 {
+		header_up Host {host}
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}

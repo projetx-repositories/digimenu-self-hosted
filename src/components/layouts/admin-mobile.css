@@ -1,0 +1,58 @@
+@media (max-width: 639px) {
+  .admin-theme-root [data-admin-page-header] [aria-label="Actions de la page"] > button {
+    flex: 1 1 auto;
+    min-height: 44px;
+    white-space: normal;
+  }
+
+  .admin-mobile-records,
+  .admin-mobile-records tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-mobile-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-mobile-records tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding: 14px 16px;
+  }
+
+  .admin-mobile-records td {
+    padding: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-mobile-records td:first-child,
+  .admin-mobile-records td:last-child {
+    grid-column: 1 / -1;
+    text-align: start;
+  }
+
+  .admin-mobile-records td:first-child { font-weight: 600; }
+  .admin-mobile-records td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: #475569;
+    font-size: 0.75rem;
+  }
+
+  .admin-mobile-records td:last-child button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .admin-catalog-records tbody tr {
+    gap: 8px 12px;
+    padding: 16px;
+  }
+}
