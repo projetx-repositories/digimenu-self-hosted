@@ -20,7 +20,7 @@ fi
 if [ ! -f digimenu.env ]; then
   cp digimenu.env.example digimenu.env
   echo "Configuration créée dans deploy/self-hosted/digimenu.env."
-  echo "Renseignez PUBLIC_APP_URL et SITE_ADDRESS avant une mise en ligne."
+  echo "Renseignez PUBLIC_APP_URL et STOREFRONT_DOMAIN avant une mise en ligne."
 fi
 
 cat versions.env .env.secrets digimenu.env > .env

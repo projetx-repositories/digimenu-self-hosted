@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.6",
-  "sourceRevision": "0e7b50f70319fbcefd07f03e6fe38795a6e3b687",
+  "releaseVersion": "1.0.7",
+  "sourceRevision": "cbe98e41c7782843e290aa3ed703be3aea82a7aa",
   "files": [
     {
       "path": ".dockerignore",
@@ -57,7 +57,7 @@
     },
     {
       "path": "deploy/self-hosted/install-self-hosted.sh",
-      "sha256": "0b3e53522d09d9acdaaf482cd5be4df4fb7dfe27240edc3c827de37b2e780c69"
+      "sha256": "c19948e50396270b62cc0b51aa963394a8b9873dc215c1d5128ea873eac61393"
     },
     {
       "path": "deploy/self-hosted/kong/kong.yml",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "272a41a5c39af7080fad08d5ea5571fe5ba5f050f8ad19c4f54b8452a1e4b2a6"
+      "sha256": "ee90fc1083978f2b93787a94b3b389706c6a0b0c239feac9d8cd1fcc58459960"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -233,7 +233,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "0a0a6e13eb2214a48a7463217ddc55c77f11c4b2351b420c0b40de854abc21ad"
+      "sha256": "30c4dd3130b4ad0eee31d31288c98ae407b41c8c93d8c39c969157bc86562595"
     },
     {
       "path": "scripts/verify-self-hosted-export.mjs",
