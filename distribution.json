@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.4",
-  "sourceRevision": "e6f123ab9bda617922ee78e7c689de14750dddf3",
+  "releaseVersion": "1.0.5",
+  "sourceRevision": "8bec684c241858703665a4e25254e8e7d4c226bd",
   "files": [
     {
       "path": ".dockerignore",
@@ -45,7 +45,7 @@
     },
     {
       "path": "deploy/self-hosted/docker-compose.dokploy.yml",
-      "sha256": "bd23d3b2707ba909ab3ead5a1b8aa29891b18d87360c8317aea1aaca476054a5"
+      "sha256": "95c68e9c892fbb56990b8b38f4bcdbd6a3c749de7972d17f6c45a8f07e3d1191"
     },
     {
       "path": "deploy/self-hosted/docker-compose.s3.yml",
@@ -53,7 +53,7 @@
     },
     {
       "path": "deploy/self-hosted/docker-compose.yml",
-      "sha256": "90bf8f004edb07141f338e4062e9c79f8cffa720ac16c50aa83abdcc51123027"
+      "sha256": "3ca89c6e8f5f894c9a4837405e181771fae667ab7043b57f45af9cf861db2b5d"
     },
     {
       "path": "deploy/self-hosted/install-self-hosted.sh",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "85ca4902b7ce0151ecd2017e563001fbd09929593070db5c00e0431680e73492"
+      "sha256": "d62c1bdbf0e31fff0cd3c0bf76c043e825831c2ab5707b3808ec832839060de2"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
