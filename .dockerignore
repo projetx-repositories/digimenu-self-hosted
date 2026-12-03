@@ -1,0 +1,13 @@
+node_modules
+.git
+.vscode
+.superpowers
+tmp
+supabase/.temp
+deploy/self-hosted/backups
+deploy/self-hosted/.env*
+deploy/self-hosted/digimenu.env
+.env
+.env.*
+!.env.example
+*.log

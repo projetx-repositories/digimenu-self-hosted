@@ -38,6 +38,7 @@ jobs:
           npx tsc -p tsconfig.app.json --noEmit
           npm run lint
           npm run build
+          test -f dist/index.html
           version="$(sed -n 's/^DIGIMENU_RELEASE=//p' deploy/self-hosted/versions.env)"
           test -n "$version" && test "$version" != '0.0.0-local'
           test "$RELEASE_TAG" = "v$version"
@@ -54,7 +55,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: deploy/self-hosted/web/Dockerfile
+          file: deploy/self-hosted/web/Dockerfile.release
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ghcr.io/${{ steps.release.outputs.owner }}/digimenu-self-hosted-web:${{ steps.release.outputs.version }}

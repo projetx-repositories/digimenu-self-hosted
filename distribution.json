@@ -1,11 +1,15 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.1",
-  "sourceRevision": "4849aa683667d54628296c294a503e68fa81924d",
+  "releaseVersion": "1.0.2",
+  "sourceRevision": "13b0e7c666692c57a50ea29456731fa769082c65",
   "files": [
     {
+      "path": ".dockerignore",
+      "sha256": "fd2b527cb8f53c5086141bbbfe7a4bc3a9dba1d81a18ba187ffcb00e1e489c7e"
+    },
+    {
       "path": ".github/workflows/publish-images.yml",
-      "sha256": "1dcc4e67954bf2babfae24a2a9ec5e5a36296cffa5dd7e14bb5c3f188a24dab4"
+      "sha256": "08187131386e4c930ebf884217fc701b67dd020ff2fd78cd232ddb53723ba579"
     },
     {
       "path": ".gitignore",
@@ -73,7 +77,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "d2f0dd4582c54fb318d6f5de8cec1973c694ce255a4ca4cc86daaa422e00150e"
+      "sha256": "29431f0cb882bc515987dd8beb49e4838d5413bab5a8213b2338c1ae9aa509cd"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -82,6 +86,10 @@
     {
       "path": "deploy/self-hosted/web/Dockerfile",
       "sha256": "79c05c4c8bcc247437837e35bdfd775006ee5908376a3bc6ee4d23cc5f2b3c3d"
+    },
+    {
+      "path": "deploy/self-hosted/web/Dockerfile.release",
+      "sha256": "04ac0f231a20230058093b9f103c3b4a6d03feac5e2a10253f98fed6833ded27"
     },
     {
       "path": "deploy/self-hosted/web/nginx.conf",
