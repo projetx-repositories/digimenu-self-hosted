@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.7",
-  "sourceRevision": "cbe98e41c7782843e290aa3ed703be3aea82a7aa",
+  "releaseVersion": "1.0.8",
+  "sourceRevision": "c1073bae3de57722527506f9c09aeff66b535d3f",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "ee90fc1083978f2b93787a94b3b389706c6a0b0c239feac9d8cd1fcc58459960"
+      "sha256": "92f58194a5f9c78741f3e6f07dd06f849b1381f5fd3184a7d79905042cc05bd3"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -465,7 +465,7 @@
     },
     {
       "path": "src/components/admin/TablesTab.tsx",
-      "sha256": "7c669e87df851ede36292ee2575ae1ba03e8a53dedeb498a06e2ef1f9909da33"
+      "sha256": "d73438b01ed13b05dbb925bb3800ad890e0741d1f705d711959ebb4401efba3b"
     },
     {
       "path": "src/components/admin/ThemeCustomizationLoadingSkeleton.tsx",
@@ -1562,6 +1562,10 @@
     {
       "path": "src/utils/orderUtils.ts",
       "sha256": "35570d4c9f5143a69659a1d6987e5f1d85bbf73e7b1dd906036b5484f41ab62b"
+    },
+    {
+      "path": "src/utils/qrImage.ts",
+      "sha256": "c847dd2c00ebb7fa567a1afe93c72f96cf0f70617cf5dd68c934d7aadc8b1b16"
     },
     {
       "path": "src/utils/rateLimiting.ts",

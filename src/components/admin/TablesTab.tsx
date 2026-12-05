@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { QRCodeSVG } from "qrcode.react";
 import { buildPublicRestaurantUrl } from "@/config/hostRouting";
+import { createQrImageDataUrl } from "@/utils/qrImage";
 import {
   Card,
   CardContent,
@@ -205,7 +206,7 @@ const TablesTab: React.FC<TablesTabProps> = ({
           fgColor="#000000"
         />
       );
-      const qrDataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}`;
+      const qrDataUrl = createQrImageDataUrl(svgMarkup);
 
       logger.debug("Local QR SVG generated", {
         originalUrl: orderUrl,
