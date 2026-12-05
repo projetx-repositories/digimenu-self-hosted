@@ -27,16 +27,21 @@ export interface TableSessionOrder {
 }
 
 export async function getTableSessionBills(restaurantId: string): Promise<TableSessionBill[]> {
-  const { data, error } = await sessionClient
-    .from("table_session_bills")
-    .select("session_id, restaurant_id, table_id, status, opened_at, expires_at, paid_at, order_count, total")
-    .eq("restaurant_id", restaurantId)
-    .neq("status", "paid")
-    .order("opened_at", { ascending: false })
-    .limit(100);
-
-  if (error) throw error;
-  if (!data?.length) return [];
+  const now = new Date().toISOString();
+  const columns = "session_id, restaurant_id, table_id, status, opened_at, expires_at, paid_at, order_count, total";
+  const [activeResult, expiredResult] = await Promise.all([
+    sessionClient.from("table_session_bills").select(columns)
+      .eq("restaurant_id", restaurantId).eq("status", "open").gt("expires_at", now)
+      .order("opened_at", { ascending: false }).limit(100),
+    sessionClient.from("table_session_bills").select(columns)
+      .eq("restaurant_id", restaurantId).neq("status", "paid")
+      .or(`status.eq.expired,expires_at.lte.${now}`)
+      .order("opened_at", { ascending: false }).limit(100),
+  ]);
+  if (activeResult.error) throw activeResult.error;
+  if (expiredResult.error) throw expiredResult.error;
+  const data = [...(activeResult.data ?? []), ...(expiredResult.data ?? [])];
+  if (!data.length) return [];
 
   const pendingCounts = new Map<string, number>();
   const unfinishedCounts = new Map<string, number>();

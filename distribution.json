@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.8",
-  "sourceRevision": "c1073bae3de57722527506f9c09aeff66b535d3f",
+  "releaseVersion": "1.0.9",
+  "sourceRevision": "4102381a758ca8d1e4bc8f50d51c733920b9f1d5",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "92f58194a5f9c78741f3e6f07dd06f849b1381f5fd3184a7d79905042cc05bd3"
+      "sha256": "5b4add4401d225e41b24e1ebe60d3df0effb9fcf42653a30ff726a217e03d9c3"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -457,7 +457,7 @@
     },
     {
       "path": "src/components/admin/TableSessionsPanel.tsx",
-      "sha256": "5ecb3ad11de1c9b642c07071d90fbc8c8bbd025b29eef9a58eb01a59b4a86ced"
+      "sha256": "75f8ef53ad6e28e16f3bff7383f34a11013986ea21416805e1bff499d04ad37f"
     },
     {
       "path": "src/components/admin/TablesLoadingSkeleton.tsx",
@@ -1461,7 +1461,7 @@
     },
     {
       "path": "src/services/tableSessionService.ts",
-      "sha256": "c77015760e26295708c83cefe2f111e1c35f1fcce3444c4b06ec62bff708598b"
+      "sha256": "62946994739264146b4d9ec4c0275c78c2f66b045157747476b3bf9af76216d3"
     },
     {
       "path": "src/services/variantService.ts",

@@ -72,7 +72,14 @@ export default function TableSessionsPanel({ restaurantId, tables }: { restauran
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Impossible de terminer cette session"),
   });
-  const visible = data.filter((session) => session.status !== "paid");
+  const now = Date.now();
+  const active = data.filter((session) => session.status === "open" && new Date(session.expires_at).getTime() > now);
+  const toRegularize = data.filter((session) =>
+    session.status !== "paid" &&
+    (session.status === "expired" || new Date(session.expires_at).getTime() <= now) &&
+    (session.total > 0 || session.pending_count > 0 || session.unfinished_count > 0),
+  );
+  const visible = [...active, ...toRegularize];
 
   return (
     <Card aria-labelledby="table-sessions-title">
@@ -80,17 +87,22 @@ export default function TableSessionsPanel({ restaurantId, tables }: { restauran
         <div className="flex items-center gap-3 border-b border-[#E8E6E0] bg-[#FCFCFA] px-4 py-4 sm:px-5">
           <ReceiptText className="h-4 w-4 text-[#722F37]" aria-hidden="true" />
           <h2 id="table-sessions-title" className="text-sm font-medium text-slate-900">Additions en cours</h2>
-          {!isLoading && !isError && <span className="ml-auto text-xs tabular-nums text-slate-500">{visible.length}</span>}
+          {!isLoading && !isError && <span className="ml-auto text-xs tabular-nums text-slate-500">{active.length}</span>}
         </div>
         {isLoading && <div role="status" aria-label="Chargement des additions" className="space-y-2 p-5"><Skeleton className="h-6 w-2/3" /><Skeleton className="h-6 w-1/2" /></div>}
         {isError ? <div className="p-5 text-sm text-red-700">Additions indisponibles <Button variant="link" onClick={() => void refetch()}>Réessayer</Button></div> : null}
-        {!isLoading && !isError && visible.length === 0 ? <p className="p-5 text-sm text-slate-500">Aucune addition en cours</p> : null}
+        {!isLoading && !isError && active.length === 0 ? <p className="p-5 text-sm text-slate-500">Aucune addition en cours</p> : null}
         <div className="divide-y divide-[#E8E6E0]">
-          {visible.map((session) => {
+          {visible.map((session, index) => {
             const table = tables.find((item) => item.id === session.table_id);
             const expired = session.status === "expired" || new Date(session.expires_at).getTime() <= Date.now();
             return (
               <div key={session.session_id}>
+                {index === active.length && toRegularize.length > 0 ? (
+                  <h3 className="border-t border-[#E8E6E0] bg-[#FCFCFA] px-4 py-3 text-sm font-medium text-slate-900 sm:px-5">
+                    Sessions expirées à régulariser ({toRegularize.length})
+                  </h3>
+                ) : null}
                 <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
                   <Button variant="ghost" className="min-h-11 justify-start gap-2 px-1 text-slate-900" aria-expanded={expandedId === session.session_id}
                     onClick={() => setExpandedId(expandedId === session.session_id ? null : session.session_id)}>
