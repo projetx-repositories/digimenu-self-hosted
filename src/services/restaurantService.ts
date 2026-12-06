@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { requestMediaCleanup } from "@/services/mediaStorageService";
 import type { Restaurant } from "@/types/restaurant";
 import { logger } from "@/utils/logger";
 
@@ -142,6 +143,11 @@ export async function updateRestaurant(
   data: Partial<Restaurant>
 ): Promise<Restaurant> {
   try {
+    const previousLogo = data.logo_url !== undefined
+      ? await supabase.from('restaurants').select('logo_url').eq('id', restaurantId).maybeSingle()
+      : null;
+    if (previousLogo?.error) throw previousLogo.error;
+
     // Si le slug est modifié, vérifier qu'il est unique
     if (data.slug) {
       const { data: existing, error: checkError } = await supabase
@@ -191,6 +197,10 @@ export async function updateRestaurant(
     if (error) {
       logger.error("Erreur lors de la mise à jour du restaurant", { error, restaurantId });
       throw error;
+    }
+
+    if (previousLogo?.data?.logo_url && previousLogo.data.logo_url !== restaurant.logo_url) {
+      void requestMediaCleanup(restaurantId, previousLogo.data.logo_url);
     }
 
     logger.info("Restaurant mis à jour avec succès", { restaurantId, updatedFields: Object.keys(data) });

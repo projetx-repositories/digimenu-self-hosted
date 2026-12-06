@@ -111,7 +111,7 @@ const CloudinaryUploadWidget = ({
 const UploadWidget = (props: ExtendedUploadWidgetProps) => {
   const liveMedia = resolveRuntimeEnv().media;
 
-  if (liveMedia.provider === 'cloudinary') {
+  if (liveMedia.provider === 'cloudinary' && String(resolveRuntimeEnv().appEdition) !== 'saas') {
     return <CloudinaryUploadWidget {...props} />;
   }
 

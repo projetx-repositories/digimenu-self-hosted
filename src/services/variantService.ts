@@ -2,6 +2,7 @@ import type { TablesInsert } from "@/integrations/supabase/types";
 import { supabase } from "@/integrations/supabase/client";
 import { Variant, MenuItemVariant } from "@/types/variant";
 import { logger } from "@/utils/logger";
+import { requestMediaCleanup } from "@/services/mediaStorageService";
 
 async function resolveRestaurantId(providedId?: unknown): Promise<string | null> {
   if (typeof providedId === 'string' && providedId.trim().length > 0) {
@@ -104,6 +105,13 @@ export async function createVariant(variant: Omit<Variant, "id" | "createdAt">, 
 }
 
 export async function updateVariant(variant: Variant): Promise<Variant> {
+  const { data: previous, error: previousError } = await supabase
+    .from('variants')
+    .select('image_url, restaurant_id')
+    .eq('id', variant.id)
+    .maybeSingle();
+  if (previousError) throw previousError;
+
   const { data, error } = await supabase
     .from('variants')
     .update({
@@ -120,6 +128,10 @@ export async function updateVariant(variant: Variant): Promise<Variant> {
     logger.error("Erreur lors de la mise à jour du variant", { error, variantId: variant.id });
     throw error;
   }
+
+  if (previous?.image_url && previous.image_url !== data.image_url) {
+    void requestMediaCleanup(previous.restaurant_id, previous.image_url);
+  }
   
   return {
     id: data.id,
@@ -132,6 +144,13 @@ export async function updateVariant(variant: Variant): Promise<Variant> {
 }
 
 export async function deleteVariant(id: string): Promise<void> {
+  const { data: previous, error: previousError } = await supabase
+    .from('variants')
+    .select('image_url, restaurant_id')
+    .eq('id', id)
+    .maybeSingle();
+  if (previousError) throw previousError;
+
   const { error } = await supabase
     .from('variants')
     .delete()
@@ -141,6 +160,7 @@ export async function deleteVariant(id: string): Promise<void> {
     logger.error("Erreur lors de la suppression du variant", { error, variantId: id });
     throw error;
   }
+  if (previous?.image_url) void requestMediaCleanup(previous.restaurant_id, previous.image_url);
 }
 
 export async function getMenuItemVariants(menuItemId: string): Promise<MenuItemVariant[]> {

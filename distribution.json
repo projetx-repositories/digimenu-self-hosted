@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.9",
-  "sourceRevision": "4102381a758ca8d1e4bc8f50d51c733920b9f1d5",
+  "releaseVersion": "1.0.10",
+  "sourceRevision": "d30ee946dab623bd3819cece435fca835040e843",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "5b4add4401d225e41b24e1ebe60d3df0effb9fcf42653a30ff726a217e03d9c3"
+      "sha256": "396ae88f89f83776ce146f47f41c29eb0acedadfc4b9ff2db9516eeca292f1b5"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -601,7 +601,7 @@
     },
     {
       "path": "src/components/menu/UploadWidget.tsx",
-      "sha256": "071afef0f4ec72fb600bbb4251b65ec039adaaaf80d6e34ff4c9b0b871fc611c"
+      "sha256": "4a2ec4a32345bf782eb6119c871b15173a261b32adc8badc59ec36983a75e26b"
     },
     {
       "path": "src/components/menu/VariantSelectionModal.tsx",
@@ -1405,7 +1405,7 @@
     },
     {
       "path": "src/services/mediaStorageService.ts",
-      "sha256": "26e3581a20bcf2f2ea968047a22e7989f50ed2eec14eb7636ef075f6f2ad09ae"
+      "sha256": "ad2d599071adcf7abd68cf8457196e7cd22020ed321158a3f0a8b77bbfe36224"
     },
     {
       "path": "src/services/menuCompositionService.ts",
@@ -1417,7 +1417,7 @@
     },
     {
       "path": "src/services/menuService.ts",
-      "sha256": "3e12c4ab66647da03cf194e2f07f3106db02d7ba2adaf0c6855578bd5a2b175f"
+      "sha256": "7085efabb9faf9f42b0c50b58958695ed5d7c384e240d37e8524ec4a218059b3"
     },
     {
       "path": "src/services/orderCreationService.ts",
@@ -1445,7 +1445,7 @@
     },
     {
       "path": "src/services/restaurantService.ts",
-      "sha256": "3daec8db417f00e485b44d97bca79ab8880ece6529730dc5363e3e6db7bc4456"
+      "sha256": "2b177503d83bc8f35b8ddee62ec6f95a72c2a871d47b49fa871b42f24f9cfefb"
     },
     {
       "path": "src/services/sentryService.ts",
@@ -1465,7 +1465,7 @@
     },
     {
       "path": "src/services/variantService.ts",
-      "sha256": "30a3236b7c5f084dccaedbdca6307931fb977248a8d3105687e4ecd1805842a4"
+      "sha256": "59a359f7bfdb22a79557a8ea1f951746460e6e32b6557153a2a512ba5585c944"
     },
     {
       "path": "src/types/cloudinary.d.ts",
@@ -1605,7 +1605,15 @@
     },
     {
       "path": "supabase/config.toml",
-      "sha256": "235dfe9053fa0e972932480c77dd2f0baa054b2e0d2112b80b0e6cb1e1797da8"
+      "sha256": "6ae703403dbff13fd1ecae18728c0f2699bfa602c78c10cc73ce9fbc965b3581"
+    },
+    {
+      "path": "supabase/functions/_shared/cloudinary-signature.mjs",
+      "sha256": "4fd9a329f78d8dfff20f7bf525d0b85f24ed6435fc23170a62da9c5fa328774b"
+    },
+    {
+      "path": "supabase/functions/cloudinary-media/index.ts",
+      "sha256": "1b3d0bd26b7663102e52989cc208020bb33a0054acec4f3f52c04ef1a0a2a52c"
     },
     {
       "path": "supabase/functions/main/index.ts",
@@ -1782,6 +1790,10 @@
     {
       "path": "supabase/migrations/20261203120000_protect_initial_setup.sql",
       "sha256": "5716cdb9789faa9a55f9f4c4066134f0c2bce9bd99b5a36a5668c8cdd1114224"
+    },
+    {
+      "path": "supabase/migrations/20261206152254_cloudinary_media_lifecycle.sql",
+      "sha256": "1dc96670193c4246c8ca9a55c1294e93283d62d1de3f701f183632acc4db1086"
     },
     {
       "path": "supabase/migrations/README.md",

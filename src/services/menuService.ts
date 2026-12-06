@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { requestMediaCleanup } from './mediaStorageService';
 import { MenuItem } from "@/components/menu/MenuItemCard";
 import { Category } from "@/components/menu/CategoryTabs";
 import { intelligentCache } from "@/utils/cache";
@@ -330,6 +331,13 @@ export async function createMenuItem(item: Omit<MenuItem, "id">, restaurantId?: 
 export async function updateMenuItem(item: MenuItem): Promise<MenuItem> {
   const targetId = item.restaurant_id || await resolveRestaurantId();
 
+  const { data: previous, error: previousError } = await supabase
+    .from('menu_items')
+    .select('image_url')
+    .eq('id', item.id)
+    .maybeSingle();
+  if (previousError) throw previousError;
+
   const payload: TablesUpdate<"menu_items"> = {
     name: item.name,
     description: item.description,
@@ -351,6 +359,12 @@ export async function updateMenuItem(item: MenuItem): Promise<MenuItem> {
   if (error) {
     logger.error("Erreur lors de la mise à jour du plat", { error, menuItemId: item.id });
     throw error;
+  }
+
+  if (previous?.image_url && previous.image_url !== data.image_url) {
+    void requestMediaCleanup(targetId, previous.image_url);
+  } else {
+    void requestMediaCleanup(targetId);
   }
 
   intelligentCache.delete('menu_items_with_variants');
@@ -409,6 +423,13 @@ async function updateMenuFlag(itemId: string, restaurantId: string, change: { is
 }
 
 export async function deleteMenuItem(id: string): Promise<{success: boolean, deactivated: boolean, message: string}> {
+  const { data: currentItem, error: currentItemError } = await supabase
+    .from('menu_items')
+    .select('image_url, restaurant_id')
+    .eq('id', id)
+    .maybeSingle();
+  if (currentItemError) throw currentItemError;
+
   try {
     const { data: orderItems } = await supabase
       .from('order_items')
@@ -446,6 +467,8 @@ export async function deleteMenuItem(id: string): Promise<{success: boolean, dea
     logger.error("Erreur lors de la suppression du plat", { error, menuItemId: id });
     throw error;
   }
+
+  void requestMediaCleanup(currentItem?.restaurant_id, currentItem?.image_url);
 
   intelligentCache.delete('menu_items_with_variants');
   intelligentCache.delete('signature_dishes');

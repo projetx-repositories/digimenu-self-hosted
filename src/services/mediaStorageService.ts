@@ -198,12 +198,67 @@ export async function uploadRestaurantMedia({
   const resolvedRestaurantId = await resolveTargetRestaurantId(restaurantId);
 
   const liveEnv = resolveRuntimeEnv();
+  if (String(liveEnv.appEdition) === 'saas' && liveEnv.media.provider === 'cloudinary') {
+    const body = new FormData();
+    body.set('file', file);
+    body.set('restaurantId', resolvedRestaurantId);
+    body.set('folder', folder);
+    const { data, error } = await supabase.functions.invoke('cloudinary-media', { body });
+    if (error || !data?.url) throw new Error("Impossible d'envoyer l'image. Réessayez.");
+    return data.url;
+  }
   if (liveEnv.media.provider === "custom") {
     return uploadToCustomHttpEndpoint(file, resolvedRestaurantId, folder);
   }
 
   // Covers both Supabase local filesystem storage AND Supabase S3-compatible storage (AWS S3, R2, MinIO, Scaleway, etc.)
   return uploadToSupabaseStorage(file, resolvedRestaurantId, folder);
+}
+
+async function removeUnreferencedSupabaseMedia(restaurantId: string, imageUrl: string): Promise<void> {
+  const env = resolveRuntimeEnv();
+  if (!env.supabase.url) return;
+
+  const marker = `/storage/v1/object/public/${RESTAURANT_MEDIA_BUCKET}/`;
+  let parsed: URL;
+  try { parsed = new URL(imageUrl); } catch { return; }
+  if (parsed.origin !== new URL(env.supabase.url).origin || !parsed.pathname.includes(marker)) return;
+  const rawPath = parsed.pathname.slice(parsed.pathname.indexOf(marker) + marker.length);
+  let path: string;
+  try { path = rawPath.split('/').map(decodeURIComponent).join('/'); } catch { return; }
+  const segments = path.split('/');
+  if (segments[0] !== restaurantId || !['menu', 'branding'].includes(segments[1] || '') || segments.some(part => !part || part === '.' || part === '..' || part.includes('\\'))) return;
+
+  const menuReference = await supabase.from('menu_items').select('id').eq('image_url', imageUrl).eq('restaurant_id', restaurantId).limit(1).maybeSingle();
+  if (menuReference.error) throw menuReference.error;
+  if (menuReference.data) return;
+
+  const variantReference = await supabase.from('variants').select('id').eq('image_url', imageUrl).eq('restaurant_id', restaurantId).limit(1).maybeSingle();
+  if (variantReference.error) throw variantReference.error;
+  if (variantReference.data) return;
+
+  const logoReference = await supabase.from('restaurants').select('id').eq('logo_url', imageUrl).eq('id', restaurantId).limit(1).maybeSingle();
+  if (logoReference.error) throw logoReference.error;
+  if (logoReference.data) return;
+
+  const { error } = await supabase.storage.from(RESTAURANT_MEDIA_BUCKET).remove([path]);
+  if (error) throw error;
+}
+
+/** Best-effort cleanup. SaaS retries in its worker; self-hosted deletes through Storage RLS. */
+export async function requestMediaCleanup(restaurantId?: string | null, previousImageUrl?: string | null): Promise<void> {
+  const env = resolveRuntimeEnv();
+  try {
+    if (String(env.appEdition) === 'saas' && env.media.provider === 'cloudinary') {
+      const target = await resolveTargetRestaurantId(restaurantId);
+      const { error } = await supabase.functions.invoke('cloudinary-media', { body: { restaurantId: target } });
+      if (error) logger.warn('Nettoyage des images en attente', { error });
+      return;
+    }
+    if (env.appEdition === 'self_hosted' && env.media.provider === 'supabase' && restaurantId && previousImageUrl) {
+      await removeUnreferencedSupabaseMedia(restaurantId, previousImageUrl);
+    }
+  } catch (error) { logger.warn('Nettoyage des images en attente', { error }); }
 }
 
 /**
