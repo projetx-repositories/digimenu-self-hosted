@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.13",
-  "sourceRevision": "10e9c2ceafe54f552e67df94fd7477e923ec6dfa",
+  "releaseVersion": "1.0.14",
+  "sourceRevision": "a00a0b969b5536123711537c7085cf02119978c0",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "8e59241538d0e0b448ce795013631dd203281222fd048c22ae454596d6442d66"
+      "sha256": "bb739ad3af037c5c2474f51d63d73fd5be319a06b2e10ad40361320901b8439b"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -241,7 +241,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "e17106485cb2248a0a2858c80693eae274c88225d975e2fd1c862a98745c91cf"
+      "sha256": "849b3f462ed2b18b476705a2f3b4737fc3a317d4764754b287525ec7ab8f2f87"
     },
     {
       "path": "scripts/verify-self-hosted-export.mjs",
@@ -1025,7 +1025,7 @@
     },
     {
       "path": "src/data/app-images.json",
-      "sha256": "643e32e7f718e285a90236d9295f0de2eef47765030586ab3f09858210c8f047"
+      "sha256": "f64e454aeab0ac9b16ded746e7721f799d208450014c3f6a24967b16a04b04dc"
     },
     {
       "path": "src/data/page-locales.fr.json",
@@ -1294,6 +1294,22 @@
     {
       "path": "src/pages/Dashboard.tsx",
       "sha256": "b20ec3418b4be951825f102f93ca7fe9ffdd429f05e5225bfde43fd482ae5b8b"
+    },
+    {
+      "path": "src/pages/DemoContactForm.test.tsx",
+      "sha256": "dcf4c1e909468dd3961f5454009ce9d644b7f3cd09c8e4a34bc780a9d96af00f"
+    },
+    {
+      "path": "src/pages/DemoContactForm.tsx",
+      "sha256": "473bb5265ac7631596adb3b840d3dcdea5ca37e7e4be767ead03f58299497d47"
+    },
+    {
+      "path": "src/pages/demoWhatsApp.test.ts",
+      "sha256": "0013726eef8da1460d4ec5ea0e14261f8ccb42d09a08128409336ef0c9862069"
+    },
+    {
+      "path": "src/pages/demoWhatsApp.ts",
+      "sha256": "58518c87c4cfbc44dab968207211077d49af961be3edcff37b024d5752a5fdc1"
     },
     {
       "path": "src/pages/DineInArea.tsx",

@@ -1,6 +1,6 @@
 {
   "branding": {
-    "favicon": "/images.png",
+    "favicon": "/favicon.svg",
     "placeholder": "/placeholder.svg",
     "woodPattern": "/wood-pattern.svg"
   },
