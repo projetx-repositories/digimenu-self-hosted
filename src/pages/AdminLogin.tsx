@@ -8,7 +8,7 @@ import AdminAuthShell from "@/components/layouts/AdminAuthShell";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Lock, Mail } from "lucide-react";
+import { Lock, Mail, Eye, EyeOff } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { adminLoginSchema } from "@/schemas/forms";
 import { logger } from "@/utils/logger";
@@ -27,6 +27,7 @@ const AdminLogin = () => {
   } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const loginForm = useForm<FormValues>({
     resolver: zodResolver(adminLoginSchema),
@@ -139,16 +140,21 @@ const AdminLogin = () => {
                     <Lock className="h-4 w-4 text-[#8B6A16]" aria-hidden="true" />
                     Mot de passe
                   </FormLabel>
-                  <FormControl>
-                    <Input
-                      autoComplete="current-password"
-                      className="h-12 rounded-lg border-slate-300 bg-white px-3 text-base text-slate-950 placeholder:text-slate-400 focus-visible:border-[#722F37] focus-visible:ring-[#722F37]/15 focus-visible:ring-offset-0"
-                      placeholder="Votre mot de passe"
-                      type="password"
-                      {...field}
-                      disabled={isLoading || isAuthLoading}
-                    />
-                  </FormControl>
+                  <div className="relative">
+                    <FormControl>
+                      <Input
+                        autoComplete="current-password"
+                        className="h-12 rounded-lg border-slate-300 bg-white px-3 pr-12 text-base text-slate-950 placeholder:text-slate-400 focus-visible:border-[#722F37] focus-visible:ring-[#722F37]/15 focus-visible:ring-offset-0"
+                        placeholder="Votre mot de passe"
+                        type={showPassword ? "text" : "password"}
+                        {...field}
+                        disabled={isLoading || isAuthLoading}
+                      />
+                    </FormControl>
+                    <button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"} aria-pressed={showPassword} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-500 hover:text-[#722F37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#722F37]/40">
+                      {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                    </button>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}

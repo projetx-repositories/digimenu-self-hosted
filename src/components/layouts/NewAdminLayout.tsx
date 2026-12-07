@@ -9,6 +9,7 @@ import { useIsTablet } from '@/hooks/use-tablet';
 import { AdminRealtimeProvider } from '@/contexts/AdminRealtimeContext';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
+import RestaurantOnboardingTour from '@/components/admin/RestaurantOnboardingTour';
 
 interface NewAdminLayoutProps {
   children: React.ReactNode;
@@ -68,7 +69,10 @@ const NewAdminLayout: React.FC<NewAdminLayoutProps> = React.memo(({ children }) 
             </div>
           </div>
           
-          <AdminNotificationSystem />
+          <div className="flex items-center gap-2">
+            <RestaurantOnboardingTour />
+            <AdminNotificationSystem />
+          </div>
         </div>
         
         {/* Zone de contenu scrollable */}

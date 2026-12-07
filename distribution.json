@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.10",
-  "sourceRevision": "d30ee946dab623bd3819cece435fca835040e843",
+  "releaseVersion": "1.0.12",
+  "sourceRevision": "08df1b4e737bab16ff343f9658ce6e7a60d1e991",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "396ae88f89f83776ce146f47f41c29eb0acedadfc4b9ff2db9516eeca292f1b5"
+      "sha256": "fc82de604f0ca15577b3018bfa8a12553caff5aba0082390de4b2fca47f5cc00"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -117,7 +117,7 @@
     },
     {
       "path": "index.html",
-      "sha256": "ff4645c88ae656123ec7ed0ea78e8e19dec55da5feb8e9be2fdf8c5fea40b1a8"
+      "sha256": "9d5411b26a79a4ff95d2df9d5159adc8813f77d72ee505e6e0e24f9893019e9b"
     },
     {
       "path": "package-lock.json",
@@ -136,8 +136,16 @@
       "sha256": "3349a90626f4c63384fcd7ed3a682fa767970ebf0879c259214b4c6bd64a134b"
     },
     {
+      "path": "public/digimenu-saas-sitemap.xml",
+      "sha256": "476fbaa788d03189a9bb5863532a7e9dede0b8f99d369203e65c52084b995c7f"
+    },
+    {
       "path": "public/favicon.ico",
       "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "public/favicon.svg",
+      "sha256": "8b1758723d4d9c9a84e0eb2a9b310c7353597528fe26275df2809401997b92ab"
     },
     {
       "path": "public/images.png",
@@ -233,7 +241,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "30c4dd3130b4ad0eee31d31288c98ae407b41c8c93d8c39c969157bc86562595"
+      "sha256": "e17106485cb2248a0a2858c80693eae274c88225d975e2fd1c862a98745c91cf"
     },
     {
       "path": "scripts/verify-self-hosted-export.mjs",
@@ -432,6 +440,10 @@
       "sha256": "28390a314207bf32b4d5337c39a0fe33ff8778594651c3667f9340dc1fe6187b"
     },
     {
+      "path": "src/components/admin/RestaurantOnboardingTour.tsx",
+      "sha256": "cd4c6ee22a351f12ca938473bee7621e00a2981a602f94cdd5d9e642b985c531"
+    },
+    {
       "path": "src/components/admin/RestaurantTab.tsx",
       "sha256": "fd941a30cca17e1a7d0c1a3fe697a75a0b6debd7c00cdccfe5de95b7b3d1da7f"
     },
@@ -573,7 +585,7 @@
     },
     {
       "path": "src/components/layouts/NewAdminLayout.tsx",
-      "sha256": "9008369df7fbfc673c72f7db598ac2db23f3132ea0121491b71d0c432c806e88"
+      "sha256": "b5ac5ec9dac9c11343f89824d8fe5724c3017d53a2e058a9baff3971c617d7bc"
     },
     {
       "path": "src/components/layouts/PageLayout.tsx",
@@ -609,7 +621,7 @@
     },
     {
       "path": "src/components/metadata/DocumentMetadata.tsx",
-      "sha256": "a8ff0a252888e69ce5f2cff1dc7137190b5a979dfc0d0d9c19c206e9d8dd5b0f"
+      "sha256": "7f676bdfb67a3cfed1f5b7bd18df061a32586f2fb0235c28b61d8b111020b9b0"
     },
     {
       "path": "src/components/nav-documents.tsx",
@@ -1265,7 +1277,7 @@
     },
     {
       "path": "src/pages/AdminLogin.tsx",
-      "sha256": "6824961ce78f2d26fb3f3cfcc8d4c0464ea548e936dae0b57f0157812745b392"
+      "sha256": "ba9da896d7626cd1deb778f074d59cd35c78efb6be243fe80b39dc94cc91eaa3"
     },
     {
       "path": "src/pages/Categories.tsx",

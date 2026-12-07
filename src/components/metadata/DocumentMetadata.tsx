@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTenant } from "@/contexts/TenantContext";
 
-const DEFAULT_DESCRIPTION = "DigiMenu permet aux restaurants de présenter leur menu et de recevoir des commandes en ligne.";
+const DEFAULT_DESCRIPTION = "Présentez votre carte en ligne et par QR code avec DigiMenu. Gérez vos plats et découvrez les options de commande pour restaurants.";
 
 function getPageLabel(pathname: string): string | null {
-  if (pathname === "/") return "Menu digital et commandes pour restaurants";
+  if (pathname === "/") return "Menu digital et QR code restaurant";
   if (pathname.startsWith("/admin/dashboard")) return "Tableau de bord";
   if (pathname.startsWith("/admin/orders")) return "Commandes";
   if (pathname.startsWith("/admin/menu")) return "Carte";
@@ -38,6 +38,8 @@ const DocumentMetadata = () => {
   useEffect(() => {
     const pageLabel = getPageLabel(pathname);
     const isAdmin = pathname.startsWith("/admin");
+    const isPublicPage = pathname === "/" || /^\/(?:r\/[^/]+\/)?(?:commander|contact)\/?$/.test(pathname);
+    const canonicalUrl = `${window.location.origin}${pathname}`;
     const title = restaurant?.name && !isAdmin
       ? `${pageLabel ? `${pageLabel} — ` : ""}${restaurant.name} | DigiMenu`
       : `${pageLabel ? `${pageLabel} | ` : ""}DigiMenu`;
@@ -47,6 +49,20 @@ const DocumentMetadata = () => {
     setMetaContent("name", "description", description);
     setMetaContent("property", "og:title", title);
     setMetaContent("property", "og:description", description);
+    setMetaContent("name", "robots", isPublicPage ? "index, follow" : "noindex, nofollow");
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (isPublicPage) {
+      if (!canonical) {
+        canonical = document.createElement("link");
+        canonical.rel = "canonical";
+        document.head.appendChild(canonical);
+      }
+      canonical.href = canonicalUrl;
+      setMetaContent("property", "og:url", canonicalUrl);
+    } else {
+      canonical?.remove();
+      document.querySelector('meta[property="og:url"]')?.remove();
+    }
   }, [pathname, restaurant?.name, restaurant?.description]);
 
   return null;
