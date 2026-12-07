@@ -17,3 +17,4 @@ verify_jwt = false
 # Validates user JWT or the private scheduler token inside the handler.
 [functions.cloudinary-media]
 verify_jwt = false
+

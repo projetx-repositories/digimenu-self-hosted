@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.12",
-  "sourceRevision": "08df1b4e737bab16ff343f9658ce6e7a60d1e991",
+  "releaseVersion": "1.0.13",
+  "sourceRevision": "10e9c2ceafe54f552e67df94fd7477e923ec6dfa",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "fc82de604f0ca15577b3018bfa8a12553caff5aba0082390de4b2fca47f5cc00"
+      "sha256": "8e59241538d0e0b448ce795013631dd203281222fd048c22ae454596d6442d66"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -1617,7 +1617,7 @@
     },
     {
       "path": "supabase/config.toml",
-      "sha256": "6ae703403dbff13fd1ecae18728c0f2699bfa602c78c10cc73ce9fbc965b3581"
+      "sha256": "0752c5b2548936ad47eb749e3439a01c55c833463bf367a725bd0e1b533018ec"
     },
     {
       "path": "supabase/functions/_shared/cloudinary-signature.mjs",
