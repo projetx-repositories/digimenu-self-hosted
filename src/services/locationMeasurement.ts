@@ -1,6 +1,7 @@
 // These limits match authorize_table_session_by_location in Supabase. Keep a
 // safety margin for the request between the browser measurement and the RPC.
 export const MAX_LOCATION_ACCURACY_METERS = 100;
+export const TARGET_LOCATION_ACCURACY_METERS = 25;
 const MAX_CLIENT_POSITION_AGE_MS = 20_000;
 const DEFAULT_WAIT_MS = 25_000;
 
@@ -11,24 +12,43 @@ export class LocationPermissionDeniedError extends LocationMeasurementError {
 }
 
 interface LocationOptions {
+  /** Accuracy at which a fix is good enough to stop refining early. */
+  targetAccuracyMeters?: number;
+  /** Maximum accuracy that may be used when the refinement window ends. */
+  maxAcceptedAccuracyMeters?: number;
   maxWaitMs?: number;
   onProgress?: (accuracyMeters: number) => void;
   signal?: AbortSignal;
-  // After a perimeter rejection, checking the same point again cannot help.
+  allowSameCoordinateRefinement?: boolean;
+  // After a perimeter rejection, discard old fixes; a more precise refresh of
+  // the same coordinates may still provide a better measurement.
   rejectedFix?: GeolocationPosition;
 }
 
 export function getPreciseLocation(
   geolocation: Geolocation,
-  { maxWaitMs = DEFAULT_WAIT_MS, onProgress, signal, rejectedFix }: LocationOptions = {},
+  {
+    targetAccuracyMeters = MAX_LOCATION_ACCURACY_METERS,
+    maxAcceptedAccuracyMeters = MAX_LOCATION_ACCURACY_METERS,
+    maxWaitMs = DEFAULT_WAIT_MS,
+    onProgress,
+    signal,
+    rejectedFix,
+    allowSameCoordinateRefinement = false,
+  }: LocationOptions = {},
 ): Promise<GeolocationPosition> {
   return new Promise((resolve, reject) => {
     let watchId: number | null = null;
     let settled = false;
     let bestAccuracy: number | null = null;
+    let bestPosition: GeolocationPosition | null = null;
     let sawStalePosition = false;
     let locationUnavailable = false;
     const timer = window.setTimeout(() => {
+      if (bestPosition && bestAccuracy !== null && bestAccuracy <= maxAcceptedAccuracyMeters) {
+        finish(bestPosition);
+        return;
+      }
       const detail = bestAccuracy === null
         ? sawStalePosition
           ? "Votre appareil indique une ancienne position. Relancez la localisation."
@@ -69,16 +89,17 @@ export function getPreciseLocation(
             return;
           }
           if (!Number.isFinite(accuracy) || accuracy < 0) return;
+          const sameCoordinates = rejectedFix &&
+            position.coords.latitude === rejectedFix.coords.latitude &&
+            position.coords.longitude === rejectedFix.coords.longitude;
           if (rejectedFix && (position.timestamp <= rejectedFix.timestamp ||
-            (position.coords.latitude === rejectedFix.coords.latitude && position.coords.longitude === rejectedFix.coords.longitude))) return;
-          if (accuracy <= MAX_LOCATION_ACCURACY_METERS) {
-            finish(position);
-            return;
-          }
+            (sameCoordinates && (!allowSameCoordinateRefinement || accuracy >= rejectedFix.coords.accuracy)))) return;
           if (bestAccuracy === null || accuracy < bestAccuracy) {
             bestAccuracy = accuracy;
+            bestPosition = position;
             onProgress?.(accuracy);
           }
+          if (accuracy <= targetAccuracyMeters) finish(position);
         },
         (failure) => {
           if (failure.code === 1) {

@@ -1,14 +1,3 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# Règles de base de DigiMenu. Sur Vercel, le serveur ajoute le sitemap du domaine.
 User-agent: *
 Allow: /

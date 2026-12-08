@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authorizeByLocation, getLocationAuthorization, OutsideDineInAreaError } from "@/services/dineInLocationService";
-import { getPreciseLocation, LocationMeasurementError, LocationPermissionDeniedError, MAX_LOCATION_ACCURACY_METERS } from "@/services/locationMeasurement";
+import { getPreciseLocation, LocationMeasurementError, LocationPermissionDeniedError, MAX_LOCATION_ACCURACY_METERS, TARGET_LOCATION_ACCURACY_METERS } from "@/services/locationMeasurement";
 
 interface Props {
   tableId: string;
@@ -111,6 +111,7 @@ export default function DineInLocationCheck({ tableId, clientId, onAuthorizedCha
     try {
       const position = await getPreciseLocation(navigator.geolocation, {
         signal: controller.signal,
+        targetAccuracyMeters: TARGET_LOCATION_ACCURACY_METERS,
         onProgress: (metres) => { if (!controller.signal.aborted) setAccuracy(metres); },
       });
       if (controller.signal.aborted) return;
@@ -120,7 +121,11 @@ export default function DineInLocationCheck({ tableId, clientId, onAuthorizedCha
         setRefining(true);
         setAccuracy(position.coords.accuracy);
         const nextPosition = await getPreciseLocation(navigator.geolocation, {
-          signal: controller.signal, rejectedFix: position, maxWaitMs: 15_000,
+          signal: controller.signal,
+          targetAccuracyMeters: TARGET_LOCATION_ACCURACY_METERS,
+          rejectedFix: position,
+          allowSameCoordinateRefinement: true,
+          maxWaitMs: 15_000,
         });
         if (controller.signal.aborted) throw error;
         return authorizeByLocation(tableId, nextPosition);
@@ -174,7 +179,7 @@ export default function DineInLocationCheck({ tableId, clientId, onAuthorizedCha
             <p role="status" className="text-sm text-[var(--client-muted)]">
               {refining
                 ? "Nouvelle mesure GPS en cours…"
-                : `GPS imprécis (${Math.ceil(accuracy)} m). Il faut ${MAX_LOCATION_ACCURACY_METERS} m ou moins.`}
+                : `Précision GPS actuelle : ±${Math.ceil(accuracy)} m. Recherche jusqu'à ±${TARGET_LOCATION_ACCURACY_METERS} m (maximum accepté : ${MAX_LOCATION_ACCURACY_METERS} m).`}
             </p>
           )}
           {error && <p role="alert" className="text-sm text-[var(--client-text)]">{error}</p>}

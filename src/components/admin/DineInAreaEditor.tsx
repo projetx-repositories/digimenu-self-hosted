@@ -5,6 +5,7 @@ import "./dine-in-area-editor.css";
 import { ChevronDown, Crosshair, Focus, Layers3, MapPin, RotateCcw, Save, Trash2, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getDineInArea, saveDineInArea, type AreaPoint } from "@/services/dineInLocationService";
+import { getPreciseLocation, TARGET_LOCATION_ACCURACY_METERS } from "@/services/locationMeasurement";
 import { estimatePolygonAreaSquareMeters } from "@/utils/geofenceGeometry";
 
 interface Props {
@@ -27,6 +28,7 @@ const DineInAreaEditor = ({ restaurantId }: Props) => {
   const loadedTilesRef = useRef<Record<MapView, boolean>>({ plan: false, satellite: false });
   const perimeterLayerRef = useRef<L.LayerGroup | null>(null);
   const locationLayerRef = useRef<L.LayerGroup | null>(null);
+  const locateControllerRef = useRef<AbortController | null>(null);
   const loadingRef = useRef(true);
   const loadFailedRef = useRef(false);
   const saveInFlightRef = useRef<Promise<boolean> | null>(null);
@@ -118,6 +120,8 @@ const DineInAreaEditor = ({ restaurantId }: Props) => {
     const animationFrame = window.requestAnimationFrame(() => map.invalidateSize({ pan: false }));
 
     return () => {
+      locateControllerRef.current?.abort();
+      locateControllerRef.current = null;
       window.cancelAnimationFrame(animationFrame);
       resizeObserver?.disconnect();
       map.remove();
@@ -226,38 +230,56 @@ const DineInAreaEditor = ({ restaurantId }: Props) => {
     });
   };
 
-  const locate = () => {
+  const locate = async () => {
     if (!navigator.geolocation) {
       setError("Ce navigateur ne prend pas en charge la localisation.");
       return;
     }
+    locateControllerRef.current?.abort();
+    const controller = new AbortController();
+    locateControllerRef.current = controller;
     setLocating(true);
     setError(null);
-    navigator.geolocation.getCurrentPosition(
-      ({ coords }) => {
-        const position = L.latLng(coords.latitude, coords.longitude);
-        const layer = locationLayerRef.current;
-        if (layer) {
-          layer.clearLayers();
-          L.circle(position, {
-            radius: coords.accuracy, color: "#0f766e", weight: 1,
-            fillColor: "#0f766e", fillOpacity: 0.12, interactive: false,
-          }).addTo(layer);
-          L.circleMarker(position, {
-            radius: 7, color: "#fff", weight: 2,
-            fillColor: "#0f766e", fillOpacity: 1, interactive: false,
-          }).addTo(layer);
-        }
-        mapRef.current?.setView(position, 19);
-        setMessage(`Position repérée, précision estimée à ${Math.round(coords.accuracy)} m.`);
+    setMessage("Recherche d'une position plus précise…");
+    try {
+      const fix = await getPreciseLocation(navigator.geolocation, {
+        signal: controller.signal,
+        targetAccuracyMeters: TARGET_LOCATION_ACCURACY_METERS,
+        maxAcceptedAccuracyMeters: Number.POSITIVE_INFINITY,
+        maxWaitMs: 20_000,
+        onProgress: (metres) => {
+          if (!controller.signal.aborted) setMessage(`Amélioration du signal GPS : ±${Math.ceil(metres)} m…`);
+        },
+      });
+      if (controller.signal.aborted) return;
+      const { coords } = fix;
+      const position = L.latLng(coords.latitude, coords.longitude);
+      const layer = locationLayerRef.current;
+      if (layer) {
+        layer.clearLayers();
+        L.circle(position, {
+          radius: coords.accuracy, color: "#0f766e", weight: 1,
+          fillColor: "#0f766e", fillOpacity: 0.12, interactive: false,
+        }).addTo(layer);
+        L.circleMarker(position, {
+          radius: 7, color: "#fff", weight: 2,
+          fillColor: "#0f766e", fillOpacity: 1, interactive: false,
+        }).addTo(layer);
+      }
+      mapRef.current?.setView(position, 19);
+      setMessage(coords.accuracy <= TARGET_LOCATION_ACCURACY_METERS
+        ? `Position affinée à ±${Math.ceil(coords.accuracy)} m.`
+        : `Position estimée à ±${Math.ceil(coords.accuracy)} m. Le cercle montre l'incertitude ; ajustez la zone sur la carte.`);
+    } catch (cause) {
+      if (!controller.signal.aborted) {
+        setError(cause instanceof Error ? cause.message : "Localisation indisponible. Déplacez la carte manuellement.");
+      }
+    } finally {
+      if (locateControllerRef.current === controller) {
+        locateControllerRef.current = null;
         setLocating(false);
-      },
-      () => {
-        setError("Localisation refusée ou indisponible. Déplacez la carte manuellement.");
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, maximumAge: 0, timeout: 10_000 },
-    );
+      }
+    }
   };
 
   const save = (): Promise<boolean> => {

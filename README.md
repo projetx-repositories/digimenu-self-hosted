@@ -6,14 +6,14 @@ Cette édition installe la carte client, les commandes, leur suivi et l'administ
 
 Une release associe la source, les migrations et deux images Docker au même numéro. Le tag `vX.Y.Z` convient à Docker Compose ; la branche `release/vX.Y.Z` contient le même instantané pour Dokploy. La branche `self-hosted` avance à chaque nouvelle publication et ne fige donc pas une installation.
 
-Les commandes ci-dessous utilisent `v1.0.14`. Vérifiez que ce tag et ses images sont publiés dans le [dépôt des releases](https://github.com/projetx-repositories/digimenu-self-hosted/tags) avant l'installation.
+Les commandes ci-dessous utilisent `v1.0.15`. Vérifiez que ce tag et ses images sont publiés dans le [dépôt des releases](https://github.com/projetx-repositories/digimenu-self-hosted/tags) avant l'installation.
 
 ## Installation sur un serveur Linux
 
 Prérequis : Docker Engine, Docker Compose v2 et Git. Installez une release en deux commandes :
 
 ```bash
-git clone --branch v1.0.14 --single-branch https://github.com/projetx-repositories/digimenu-self-hosted.git
+git clone --branch v1.0.15 --single-branch https://github.com/projetx-repositories/digimenu-self-hosted.git
 cd digimenu-self-hosted && bash deploy/self-hosted/install-self-hosted.sh
 ```
 
@@ -23,7 +23,7 @@ Avant d'ouvrir le service sur Internet, renseignez `PUBLIC_APP_URL`, `STOREFRONT
 
 ## Installation avec Dokploy
 
-1. Créez une application **Docker Compose** liée au [dépôt public](https://github.com/projetx-repositories/digimenu-self-hosted). Sélectionnez la branche figée `release/v1.0.14`, puis `./deploy/self-hosted/docker-compose.dokploy.yml` comme chemin Compose. Utilisez la même version pour la branche et les images.
+1. Créez une application **Docker Compose** liée au [dépôt public](https://github.com/projetx-repositories/digimenu-self-hosted). Sélectionnez la branche figée `release/v1.0.15`, puis `./deploy/self-hosted/docker-compose.dokploy.yml` comme chemin Compose. Utilisez la même version pour la branche et les images.
 2. Générez les secrets sur une machine de confiance avec `node deploy/self-hosted/scripts/generate-secrets.mjs secrets.env`. Copiez les variables produites et celles de `deploy/self-hosted/digimenu.env.example` dans **Environment**. Définissez `DIGIMENU_WEB_IMAGE` et `DIGIMENU_BOOTSTRAP_IMAGE` avec les valeurs de `deploy/self-hosted/versions.env` de cette release.
 3. Définissez `PUBLIC_APP_URL=https://votre-domaine` et conservez `INITIAL_SETUP_TOKEN` parmi les variables privées. Dans **Domains**, reliez le domaine au service `digimenu-web`, port `8080`. Dokploy gère HTTPS ; ce Compose ne lance pas Caddy.
 4. Déployez, puis ouvrez `/setup` et saisissez votre code d'installation pour créer le premier administrateur.
@@ -37,7 +37,7 @@ Préparez une sauvegarde des données PostgreSQL, des médias locaux et des fich
 Sur Docker Compose, choisissez un **nouveau** tag publié, puis, depuis le dossier `digimenu-self-hosted` :
 
 ```bash
-VERSION=v1.0.14  # Remplacer par le nouveau tag publié
+VERSION=v1.0.15  # Remplacer par le nouveau tag publié
 git fetch origin tag "$VERSION"
 git switch --detach "$VERSION"
 bash deploy/self-hosted/install-self-hosted.sh

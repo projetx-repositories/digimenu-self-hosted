@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { useTenant } from "@/contexts/TenantContext";
+import { buildPublicRestaurantUrl, classifyHost } from "@/config/hostRouting";
 
 const DEFAULT_DESCRIPTION = "Présentez votre carte en ligne et par QR code avec DigiMenu. Gérez vos plats et découvrez les options de commande pour restaurants.";
 
@@ -33,17 +34,28 @@ function setMetaContent(attribute: "name" | "property", key: string, content: st
 
 const DocumentMetadata = () => {
   const { pathname } = useLocation();
-  const { restaurant } = useTenant();
+  const { restaurant, isLoading } = useTenant();
 
   useEffect(() => {
     const pageLabel = getPageLabel(pathname);
     const isAdmin = pathname.startsWith("/admin");
-    const isPublicPage = pathname === "/" || /^\/(?:r\/[^/]+\/)?(?:commander|contact)\/?$/.test(pathname);
-    const canonicalUrl = `${window.location.origin}${pathname}`;
+    const host = classifyHost();
+    const publicRoute = /^\/(?:r\/[^/]+\/)?(commander|contact)\/?$/.exec(pathname);
+    // Preserve the public HTML metadata while the same restaurant is loading.
+    if (publicRoute && isLoading && document.querySelector<HTMLScriptElement>("script[data-seo-path]")?.dataset.seoPath === pathname) return;
+    const isLanding = pathname === "/" && host.allowSaasLanding;
+    const isPublicPage = isLanding || Boolean(publicRoute && restaurant?.is_published);
+    const canonicalUrl = publicRoute && restaurant
+      ? buildPublicRestaurantUrl(restaurant, publicRoute[1])
+      : `${window.location.origin}${pathname}`;
+    for (const node of document.querySelectorAll<HTMLScriptElement>("script[data-seo-path]")) {
+      if (!isPublicPage || node.dataset.seoPath !== pathname) node.remove();
+    }
+    if (!isLanding) document.querySelector('meta[property="og:image"]')?.remove();
     const title = restaurant?.name && !isAdmin
       ? `${pageLabel ? `${pageLabel} — ` : ""}${restaurant.name} | DigiMenu`
       : `${pageLabel ? `${pageLabel} | ` : ""}DigiMenu`;
-    const description = restaurant?.description?.trim() || DEFAULT_DESCRIPTION;
+    const description = restaurant?.description?.trim() || (restaurant && publicRoute ? `Carte et informations de ${restaurant.name}.` : DEFAULT_DESCRIPTION);
 
     document.title = title;
     setMetaContent("name", "description", description);
@@ -63,7 +75,7 @@ const DocumentMetadata = () => {
       canonical?.remove();
       document.querySelector('meta[property="og:url"]')?.remove();
     }
-  }, [pathname, restaurant?.name, restaurant?.description]);
+  }, [pathname, restaurant, isLoading]);
 
   return null;
 };
