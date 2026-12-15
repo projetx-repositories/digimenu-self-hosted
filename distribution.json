@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.16",
-  "sourceRevision": "6f35d692f620221369672de809cb650ce36e01f6",
+  "releaseVersion": "1.0.17",
+  "sourceRevision": "2a21ac682260a31d22ebb3ac0544162175050811",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "29331021b743b036acfb278e875c988d96a7ed731dd3c1b121d64ca60a096334"
+      "sha256": "c5b0f56f4187f86e93e3b0aa5a100b7a3baef340eea3f23208a0c27e7fe8032a"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -433,7 +433,7 @@
     },
     {
       "path": "src/components/admin/OrdersTab.tsx",
-      "sha256": "eb07d967f02c700ba08a435456bfbe5de127884bad831237e99df3fcfcf1ddb9"
+      "sha256": "cc7cce169d07d2b24d0c8eeb6a0530a091132d828a49d00ac7481e83357c9cbe"
     },
     {
       "path": "src/components/admin/OrderStatusBadge.tsx",

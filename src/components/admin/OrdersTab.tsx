@@ -241,27 +241,6 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
         title="Commandes"
         description="Suivez, filtrez et mettez à jour les commandes du restaurant."
         icon={ShoppingCart}
-        action={
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" disabled={filteredOrders.length === 0}>
-                <Download className="h-4 w-4" />
-                <span>Exporter ({filteredOrders.length})</span>
-                <ChevronDown className="h-3 w-3" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuItem onClick={() => handleExport('pdf')} className="flex items-center gap-2">
-                <FileText className="h-4 w-4" />
-                <span>Exporter en PDF</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleExport('csv')} className="flex items-center gap-2">
-                <FileSpreadsheet className="h-4 w-4" />
-                <span>Exporter en CSV</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        }
         toolbar={
           <div className="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <AdminRealtimeStatus state={connectionState} />
@@ -290,6 +269,27 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
         </div>
 
         <OrderFilters filters={filters} onFiltersChange={handleFiltersChange} onReset={handleResetFilters} />
+        <div className="mt-3 flex justify-end">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" disabled={filteredOrders.length === 0} className="min-h-11 w-full sm:w-auto">
+                <Download className="h-4 w-4" />
+                <span>Exporter ({filteredOrders.length})</span>
+                <ChevronDown className="h-3 w-3" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={() => handleExport('pdf')} className="flex items-center gap-2">
+                <FileText className="h-4 w-4" />
+                <span>Exporter en PDF</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => handleExport('csv')} className="flex items-center gap-2">
+                <FileSpreadsheet className="h-4 w-4" />
+                <span>Exporter en CSV</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
         
         <TabsContent value="active" className="mt-6">
           {isLoading ? (
