@@ -42,6 +42,7 @@ if (actual.size !== expected.size) throw new Error('Export is missing one or mor
 const forbidden = [
   '.git', 'src/pages/ServiceLanding.tsx', 'src/pages/SignUpPage.tsx',
   'src/pages/OrderDemoFilm.tsx', 'public/images/landing',
+  'public/og-digimenu-v2.png', 'public/og-digimenu-v3.png',
   'deploy/self-hosted/scripts/digimenu-ctl.sh',
   'deploy/self-hosted/scripts/digimenu-ctl.ps1',
   'deploy/self-hosted/.env', 'deploy/self-hosted/.env.secrets',

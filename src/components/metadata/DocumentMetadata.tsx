@@ -61,7 +61,7 @@ const DocumentMetadata = () => {
         : restaurant.description?.trim() || `Découvrez la carte et commandez chez ${restaurant.name}.`)
       : DEFAULT_DESCRIPTION;
     const suppliedImage = isLanding
-      ? `${window.location.origin}/images/landing/express-red.jpg`
+      ? `${window.location.origin}/og-digimenu-v3.png`
       : publicRoute && restaurant
         ? restaurant.cover_image_url || restaurant.logo_url || ""
         : "";

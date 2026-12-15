@@ -27,7 +27,7 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
-          version="$(sed -n 's/^DIGIMENU_RELEASE=//p' deploy/self-hosted/versions.env)"
+          version="$(sed -n 's/^DIGIMENU_RELEASE=//p' deploy/self-hosted/versions.env | tr -d '\r')"
           test "$RELEASE_TAG" = "v$version"
           mkdir -p "$RUNNER_TEMP/verified-release"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/verified-release"
