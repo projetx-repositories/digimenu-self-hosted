@@ -1,12 +1,29 @@
 import * as z from "zod";
 import { validateCustomerPhone } from "@/utils/validators";
 
+const isValidMenuImageReference = (value: string) => {
+  // Local public assets (for example `/images/dish.png`) are used by some
+  // imported/demo menus; protocol-relative and non-HTTP schemes stay invalid.
+  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("\\")) {
+    return true;
+  }
+
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
 export const menuItemSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(2, { message: "Le nom doit contenir au moins 2 caractères" }),
   description: z.string().min(10, { message: "La description doit contenir au moins 10 caractères" }),
   price: z.coerce.number().min(1, { message: "Le prix doit être supérieur à 0" }),
-  image: z.string().url({ message: "L'URL de l'image n'est pas valide" }),
+  image: z.string().refine(isValidMenuImageReference, {
+    message: "L'URL de l'image n'est pas valide",
+  }),
   categoryId: z.string({ required_error: "La catégorie est requise" }),
   is_signature: z.boolean().default(false),
 });

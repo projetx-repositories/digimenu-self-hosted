@@ -7,6 +7,7 @@ import { Trash2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -31,6 +32,7 @@ const MenuItemVariantsManager: React.FC<MenuItemVariantsManagerProps> = ({
 }) => {
   const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const assignedKey = queryKeys.admin.menuItemVariants(menuItemId);
 
   const {
     data: variants = [],
@@ -69,35 +71,64 @@ const MenuItemVariantsManager: React.FC<MenuItemVariantsManagerProps> = ({
   const addVariantMutation = useMutation({
     mutationFn: ({ variantId, isRequired }: { variantId: string; isRequired: boolean }) =>
       variantService.addVariantToMenuItem(menuItemId, variantId, isRequired),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.admin.menuItemVariants(menuItemId) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.admin.menu }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.client.categoriesAndMenu }),
+    onMutate: async ({ variantId, isRequired }) => {
+      await queryClient.cancelQueries({ queryKey: assignedKey });
+      const previous = queryClient.getQueryData<MenuItemVariant[]>(assignedKey);
+      queryClient.setQueryData<MenuItemVariant[]>(assignedKey, (items = []) => [
+        ...items,
+        {
+          id: `pending-${variantId}`,
+          menuItemId,
+          variantId,
+          isRequired,
+          isDefaultSelected: isRequired,
+          displayOrder: items.length,
+          variant: variants.find((item) => item.id === variantId),
+        },
       ]);
-      await Promise.resolve(onVariantsUpdated());
+      return { previous };
     },
-    onError: (error) => {
+    onSuccess: (created, { variantId }) => {
+      queryClient.setQueryData<MenuItemVariant[]>(assignedKey, (items = []) =>
+        items.map((item) => item.id === `pending-${variantId}`
+          ? { ...created, variant: item.variant }
+          : item),
+      );
+    },
+    onError: (error, _variables, context) => {
+      queryClient.setQueryData(assignedKey, context?.previous);
       logger.error("Erreur lors de l'ajout du variant", { error, menuItemId });
-      toast.error("Erreur lors de l'ajout du variant");
+      toast.error("Option non ajoutée. Réessayez.");
     },
+    onSettled: () => syncVariants(),
   });
 
   const removeVariantMutation = useMutation({
     mutationFn: (menuItemVariantId: string) => variantService.removeVariantFromMenuItem(menuItemVariantId),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.admin.menuItemVariants(menuItemId) }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.admin.menu }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.client.categoriesAndMenu }),
-      ]);
-      await Promise.resolve(onVariantsUpdated());
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: assignedKey });
+      const previous = queryClient.getQueryData<MenuItemVariant[]>(assignedKey);
+      queryClient.setQueryData<MenuItemVariant[]>(assignedKey, (items = []) =>
+        items.filter((item) => item.id !== id),
+      );
+      return { previous };
     },
-    onError: (error) => {
+    onError: (error, _id, context) => {
+      queryClient.setQueryData(assignedKey, context?.previous);
       logger.error("Erreur lors de la suppression du variant", { error, menuItemId });
-      toast.error("Erreur lors de la suppression du variant");
+      toast.error("Option non retirée. Réessayez.");
     },
+    onSettled: () => syncVariants(),
   });
+
+  const syncVariants = () => {
+    void Promise.all([
+      queryClient.invalidateQueries({ queryKey: assignedKey }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.menu }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.client.categoriesAndMenu }),
+      Promise.resolve().then(onVariantsUpdated),
+    ]).catch((error) => logger.error("Erreur de synchronisation des options", { error, menuItemId }));
+  };
 
   const handleAddVariant = (variantId: string, isRequired: boolean) => {
     addVariantMutation.mutate({ variantId, isRequired });
@@ -130,45 +161,55 @@ const MenuItemVariantsManager: React.FC<MenuItemVariantsManagerProps> = ({
           Options
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] max-h-[80vh] overflow-y-auto">
+      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-[640px]">
         <DialogHeader>
           <DialogTitle>Options pour {menuItemName}</DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">
+        <DialogDescription>
           Les options peuvent servir d’ingrédients inclus ou de suppléments. Leur type et leur effet sur le prix se règlent par groupe après leur association au plat.
-        </p>
+        </DialogDescription>
         
         {isLoading ? (
-          <div className="flex items-center justify-center p-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-sapidite-or"></div>
-            <span className="ml-2">Chargement...</span>
+          <div role="status" className="space-y-3 py-4">
+            <p className="text-sm text-muted-foreground">Chargement des options…</p>
+            <div className="h-12 rounded-md bg-muted" />
+            <div className="h-12 rounded-md bg-muted" />
+          </div>
+        ) : variantsError || menuItemVariantsError ? (
+          <div role="alert" className="space-y-3 rounded-md border p-4">
+            <p className="text-sm">Impossible de charger les options de ce plat.</p>
+            <Button type="button" variant="outline" size="sm" onClick={() => {
+              void queryClient.invalidateQueries({ queryKey: queryKeys.admin.variants });
+              void queryClient.invalidateQueries({ queryKey: assignedKey });
+            }}>Réessayer</Button>
           </div>
         ) : (
           <div className="space-y-6">
             {/* Variants actuels */}
             {menuItemVariants.length > 0 && (
               <div>
-                <h4 className="font-medium mb-3">Options déjà associées</h4>
-                <div className="space-y-2">
+                <h4 className="mb-3 text-sm font-semibold">Options déjà associées <span className="font-normal text-muted-foreground">· {menuItemVariants.length}</span></h4>
+                <div className="divide-y rounded-md border">
                   {menuItemVariants.map((mv) => (
-                    <div key={mv.id} className="flex items-center justify-between p-3 border rounded">
-                      <div className="flex items-center space-x-3">
-                        <span className="font-medium">{mv.variant?.name}</span>
-                        <Badge variant="outline">{mv.variant?.category}</Badge>
+                    <div key={mv.id} className="flex min-h-14 items-center justify-between gap-3 px-3 py-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                        <span className="font-medium">{mv.variant?.name ?? "Option"}</span>
+                        <span className="text-xs text-muted-foreground">{mv.variant?.category}</span>
                         {mv.variant && mv.variant.price > 0 && (
-                          <span className="text-sm text-gray-600">+{mv.variant.price} FCFA</span>
+                          <span className="text-sm text-muted-foreground">+{mv.variant.price} FCFA</span>
                         )}
                         {mv.isRequired && (
-                          <Badge variant="destructive" className="text-xs">Obligatoire</Badge>
+                          <Badge variant="outline" className="text-xs">Obligatoire</Badge>
                         )}
                       </div>
                       <Button
-                        variant="destructive"
-                        size="sm"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Retirer ${mv.variant?.name ?? "l’option"}`}
                         disabled={isMutating}
                         onClick={() => handleRemoveVariant(mv.id)}
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-4 w-4 text-muted-foreground" />
                       </Button>
                     </div>
                   ))}
@@ -180,24 +221,24 @@ const MenuItemVariantsManager: React.FC<MenuItemVariantsManagerProps> = ({
             <div>
               <h4 className="font-medium mb-3">Ajouter des options</h4>
               {Object.keys(variantsByCategory).length === 0 ? (
-                <p className="text-gray-500 text-center py-4">
+                <p className="py-4 text-sm text-muted-foreground">
                   Aucun variant disponible. Créez d'abord des variants dans l'onglet "Variants".
                 </p>
               ) : (
                 <div className="space-y-4">
                   {Object.entries(variantsByCategory).map(([category, categoryVariants]) => (
                     <div key={category}>
-                      <h5 className="font-medium text-sm text-gray-700 mb-2">{category}s</h5>
+                      <h5 className="mb-2 text-sm font-medium">{category}s</h5>
                       <div className="space-y-2">
                         {categoryVariants.map((variant) => {
                           const isAssigned = isVariantAssigned(variant.id);
                           
                           return (
-                            <div key={variant.id} className="flex items-center justify-between p-2 border rounded bg-gray-50">
+                            <div key={variant.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
                               <div className="flex items-center space-x-3">
                                 <span className="font-medium">{variant.name}</span>
                                 {variant.price > 0 && (
-                                  <span className="text-sm text-gray-600">+{variant.price} FCFA</span>
+                                  <span className="text-sm text-muted-foreground">+{variant.price} FCFA</span>
                                 )}
                               </div>
                               <div className="flex items-center space-x-2">

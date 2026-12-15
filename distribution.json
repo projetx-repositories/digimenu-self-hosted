@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.15",
-  "sourceRevision": "4598fa1d2907b32a97e6fe4c30b0be8b5d7fc4cd",
+  "releaseVersion": "1.0.16",
+  "sourceRevision": "6f35d692f620221369672de809cb650ce36e01f6",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "201f73bf76db9c5407d243853f24b49274f53fd10fc8e1f5da52e6efe953681b"
+      "sha256": "29331021b743b036acfb278e875c988d96a7ed731dd3c1b121d64ca60a096334"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -253,7 +253,7 @@
     },
     {
       "path": "src/components/admin/AddMenuForm.tsx",
-      "sha256": "a7941c4d70e070c42dca51e44e24d534eb598d94930ca77d32e6a3fecdb70bcb"
+      "sha256": "e9c2c15abc3358e27203c1c58028f1ec5303abdb3bcf106abe90805155b80069"
     },
     {
       "path": "src/components/admin/AdminNotificationSystem.tsx",
@@ -333,7 +333,7 @@
     },
     {
       "path": "src/components/admin/EditMenuForm.tsx",
-      "sha256": "8cc45185306b7b36e6152548a73f2c509c5a17dee0d6f9524d6987c814e2de92"
+      "sha256": "614967843c05db77d6f56ec76092aa591975958129ff809d0622d8137f98a851"
     },
     {
       "path": "src/components/admin/ExpressThemeSettingsForm.tsx",
@@ -345,15 +345,23 @@
     },
     {
       "path": "src/components/admin/MenuFormLoadingSkeleton.tsx",
-      "sha256": "ce8d558ebb244fd834b315db1965b076aa9935b89c3d0d58661bd1bb1a2c0b4f"
+      "sha256": "1032bcccc721bef68f883fe3345f46aab9956312830db1df6a5ad471f47b2006"
     },
     {
       "path": "src/components/admin/MenuItemCompositionManager.tsx",
       "sha256": "2a9f8fec8e9e87b98d081c7ae1d5468ca89a952fcec882018aa9aaec63d39466"
     },
     {
+      "path": "src/components/admin/MenuItemDetailsFields.tsx",
+      "sha256": "e14cb2a80567872adf5af3519a563678b23ba417041493a89509254d24b0f15b"
+    },
+    {
       "path": "src/components/admin/MenuItemForm.tsx",
       "sha256": "64e304e5df4c81f70e76ea2f9f89c7366a259af1c202ab0bfb774a393d385345"
+    },
+    {
+      "path": "src/components/admin/MenuItemFormActions.tsx",
+      "sha256": "facefe1d1c16324d908be650dc591f4e545ae703c2eef9063770258c8d7e52f5"
     },
     {
       "path": "src/components/admin/MenuItemRecommendationsManager.tsx",
@@ -365,7 +373,7 @@
     },
     {
       "path": "src/components/admin/MenuItemVariantsManager.tsx",
-      "sha256": "d9a304aa1a708e7e2917f04699a4f7937af91f4a110d8727d8a91e90290f809d"
+      "sha256": "674c9b18f4a9b2b85d5db7ccc01a0b6f5a86dbe2411e5323878218f1295eeea3"
     },
     {
       "path": "src/components/admin/MenuLoadingSkeleton.tsx",
@@ -1397,7 +1405,7 @@
     },
     {
       "path": "src/schemas/forms.ts",
-      "sha256": "5cd0ed01c747449410ed8e119a5b7103d1135b7dc20987c426767bda1a1c16aa"
+      "sha256": "31470e8b7b5870a4b6df0724c618de5d8ba4c95634441ff5fda00fe4825d9aa1"
     },
     {
       "path": "src/services/authService.ts",

@@ -1,70 +1,32 @@
-import React from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const MenuFormLoadingSkeleton: React.FC = () => {
-  return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-2">
-        <Skeleton className="h-8 w-8" />
-        <Skeleton className="h-8 w-48" />
-      </div>
-
+const MenuFormLoadingSkeleton = () => (
+  <div className="space-y-6" aria-label="Chargement du formulaire du plat">
+    <div className="space-y-3 border-b pb-5">
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="h-4 w-72 max-w-full" />
+    </div>
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(280px,340px)]">
       <Card>
-        <CardHeader>
-          <Skeleton className="h-6 w-56" />
-          <Skeleton className="h-4 w-72 mt-1" />
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Image Upload */}
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-24" />
-            <Skeleton className="h-48 w-full rounded-md" />
+        <CardHeader className="border-b"><Skeleton className="h-5 w-40" /></CardHeader>
+        <CardContent className="space-y-5 pt-6">
+          <div className="space-y-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-full" /></div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-10 w-full" /></div>
+            <div className="space-y-2"><Skeleton className="h-4 w-16" /><Skeleton className="h-10 w-full" /></div>
           </div>
-
-          {/* Form Fields */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Name */}
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-10 w-full rounded-md" />
-            </div>
-
-            {/* Category */}
-            <div className="space-y-2">
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-10 w-full rounded-md" />
-            </div>
-          </div>
-
-          {/* Description */}
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-28" />
-            <Skeleton className="h-24 w-full rounded-md" />
-          </div>
-
-          {/* Price */}
-          <div className="space-y-2">
-            <Skeleton className="h-4 w-16" />
-            <Skeleton className="h-10 w-full md:w-1/2 rounded-md" />
-          </div>
-
-          {/* Signature Dish */}
-          <div className="flex items-center gap-2">
-            <Skeleton className="h-5 w-5 rounded" />
-            <Skeleton className="h-4 w-40" />
-          </div>
-
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4">
-            <Skeleton className="h-10 w-24 rounded-md" />
-            <Skeleton className="h-10 w-32 rounded-md" />
-          </div>
+          <div className="space-y-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-24 w-full" /></div>
+          <Skeleton className="h-16 w-full" />
         </CardContent>
       </Card>
+      <div className="space-y-5">
+        <Card><CardContent className="space-y-4 pt-6"><Skeleton className="h-5 w-28" /><Skeleton className="h-48 w-full" /></CardContent></Card>
+        <Card><CardContent className="space-y-4 pt-6"><Skeleton className="h-5 w-36" /><Skeleton className="h-14 w-full" /></CardContent></Card>
+      </div>
     </div>
-  );
-};
+    <div className="flex justify-end border-t pt-3"><Skeleton className="h-11 w-52" /></div>
+  </div>
+);
 
 export default MenuFormLoadingSkeleton;
