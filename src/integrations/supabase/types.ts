@@ -14,6 +14,80 @@ export type Database = {
   }
   public: {
     Tables: {
+      restaurant_coupons: {
+        Row: {
+          id: string
+          restaurant_id: string
+          code: string
+          discount_type: string
+          discount_value: number
+          minimum_total: number
+          max_uses: number | null
+          used_count: number
+          starts_at: string | null
+          ends_at: string | null
+          is_active: boolean
+          max_uses_per_customer: number | null
+          allowed_delivery_methods: string[]
+          eligible_menu_item_ids: string[]
+          eligible_category_ids: string[]
+          valid_weekdays: number[]
+          daily_start_time: string | null
+          daily_end_time: string | null
+          time_zone: string
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          restaurant_id: string
+          code: string
+          discount_type: string
+          discount_value: number
+          minimum_total?: number
+          max_uses?: number | null
+          used_count?: number
+          starts_at?: string | null
+          ends_at?: string | null
+          is_active?: boolean
+          max_uses_per_customer?: number | null
+          allowed_delivery_methods?: string[]
+          eligible_menu_item_ids?: string[]
+          eligible_category_ids?: string[]
+          valid_weekdays?: number[]
+          daily_start_time?: string | null
+          daily_end_time?: string | null
+          time_zone?: string
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          discount_type?: string
+          discount_value?: number
+          minimum_total?: number
+          max_uses?: number | null
+          starts_at?: string | null
+          ends_at?: string | null
+          is_active?: boolean
+          max_uses_per_customer?: number | null
+          allowed_delivery_methods?: string[]
+          eligible_menu_item_ids?: string[]
+          eligible_category_ids?: string[]
+          valid_weekdays?: number[]
+          daily_start_time?: string | null
+          daily_end_time?: string | null
+          time_zone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      coupon_redemptions: {
+        Row: { order_id: string; coupon_id: string; restaurant_id: string; client_id: string; customer_phone: string; discount_amount: number; created_at: string }
+        Insert: { order_id: string; coupon_id: string; restaurant_id: string; client_id: string; customer_phone: string; discount_amount: number; created_at?: string }
+        Update: Record<string, never>
+        Relationships: []
+      }
       admins: {
         Row: {
           created_at: string
@@ -562,6 +636,10 @@ export type Database = {
       }
       orders: {
         Row: {
+          subtotal: number | null
+          discount_amount: number
+          coupon_id: string | null
+          coupon_code: string | null
           address: string | null
           client_id: string | null
           created_at: string | null
@@ -581,6 +659,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          subtotal?: number | null
+          discount_amount?: number
+          coupon_id?: string | null
+          coupon_code?: string | null
           address?: string | null
           client_id?: string | null
           created_at?: string | null
@@ -600,6 +682,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          subtotal?: number | null
+          discount_amount?: number
+          coupon_id?: string | null
+          coupon_code?: string | null
           address?: string | null
           client_id?: string | null
           created_at?: string | null
@@ -1105,6 +1191,25 @@ export type Database = {
         Returns: {
           order_id: string
         }[]
+      }
+      create_order_with_coupon_atomic: {
+        Args: {
+          p_address?: string
+          p_client_id: string
+          p_customer_name: string
+          p_customer_phone: string
+          p_delivery_method?: string
+          p_items?: Json
+          p_notes?: string
+          p_table_id?: string
+          p_coupon_code?: string
+          p_expected_total?: number
+        }
+        Returns: { order_id: string; total: number; discount_amount: number }[]
+      }
+      quote_order_coupon: {
+        Args: { p_restaurant_id: string; p_code: string; p_subtotal: number; p_delivery_method: string; p_customer_phone: string; p_menu_item_ids: string[] }
+        Returns: { discount_amount: number; final_total: number }[]
       }
       create_restaurant_for_current_user: {
         Args: { p_name: string; p_slug: string }

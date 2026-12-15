@@ -48,19 +48,41 @@ const DocumentMetadata = () => {
     const canonicalUrl = publicRoute && restaurant
       ? buildPublicRestaurantUrl(restaurant, publicRoute[1])
       : `${window.location.origin}${pathname}`;
+    const renderedForThisPage = document.querySelector<HTMLScriptElement>("script[data-seo-path]")?.dataset.seoPath === pathname;
     for (const node of document.querySelectorAll<HTMLScriptElement>("script[data-seo-path]")) {
       if (!isPublicPage || node.dataset.seoPath !== pathname) node.remove();
     }
-    if (!isLanding) document.querySelector('meta[property="og:image"]')?.remove();
     const title = restaurant?.name && !isAdmin
       ? `${pageLabel ? `${pageLabel} — ` : ""}${restaurant.name} | DigiMenu`
       : `${pageLabel ? `${pageLabel} | ` : ""}DigiMenu`;
-    const description = restaurant?.description?.trim() || (restaurant && publicRoute ? `Carte et informations de ${restaurant.name}.` : DEFAULT_DESCRIPTION);
+    const description = restaurant && publicRoute
+      ? (publicRoute[1] === "contact"
+        ? `Coordonnées et informations de contact de ${restaurant.name}.`
+        : restaurant.description?.trim() || `Découvrez la carte et commandez chez ${restaurant.name}.`)
+      : DEFAULT_DESCRIPTION;
+    const suppliedImage = isLanding
+      ? `${window.location.origin}/images/landing/express-red.jpg`
+      : publicRoute && restaurant
+        ? restaurant.cover_image_url || restaurant.logo_url || ""
+        : "";
+    const validImage = (value: string) => {
+      try { return new URL(value).protocol === "https:" ? value : ""; } catch { return ""; }
+    };
+    const image = validImage(suppliedImage) || (renderedForThisPage ? document.querySelector<HTMLMetaElement>('meta[property="og:image"]')?.content || "" : "");
 
     document.title = title;
     setMetaContent("name", "description", description);
     setMetaContent("property", "og:title", title);
     setMetaContent("property", "og:description", description);
+    setMetaContent("name", "twitter:title", title);
+    setMetaContent("name", "twitter:description", description);
+    if (image && isPublicPage) {
+      setMetaContent("property", "og:image", image);
+      setMetaContent("name", "twitter:image", image);
+    } else {
+      document.querySelector('meta[property="og:image"]')?.remove();
+      document.querySelector('meta[name="twitter:image"]')?.remove();
+    }
     setMetaContent("name", "robots", isPublicPage ? "index, follow" : "noindex, nofollow");
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (isPublicPage) {

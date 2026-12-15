@@ -37,6 +37,14 @@ class OrderSubmissionError extends Error {
 }
 
 const orderMessages: [RegExp, string][] = [
+  [/coupon invalide|coupon.*expir/i, "Ce code promo n'est plus valable."],
+  [/montant minimum du coupon/i, "Le panier n'atteint pas le minimum du code promo."],
+  [/coupon sans reduction/i, "Ce code promo ne s'applique pas à ce panier."],
+  [/coupon modifie/i, "Le code promo a changé. Vérifiez-le à nouveau."],
+  [/coupon indisponible pour ce mode/i, "Ce code ne fonctionne pas pour ce mode de commande."],
+  [/coupon indisponible a cette heure/i, "Ce code n'est pas disponible maintenant."],
+  [/limite du coupon atteinte pour ce client/i, "Vous avez déjà utilisé ce code."],
+  [/panier non eligible au coupon/i, "Ajoutez un plat éligible pour utiliser ce code."],
   [/panier.*vide/i, "Ajoutez un plat au panier."],
   [/nom.*(caractères|requis)/i, "Saisissez un nom de deux lettres ou plus."],
   [/numéro|téléphone|format \+242/i, "Vérifiez le numéro et son indicatif."],

@@ -318,6 +318,7 @@ const OrderTrackingById = () => {
                     </ul>
                   </div>
 
+                  {(order.discountAmount ?? 0) > 0 && <div className="flex justify-between text-sm text-[var(--client-muted)]"><span>Code promo {order.couponCode}</span><span>−{order.discountAmount!.toLocaleString()} FCFA</span></div>}
                   <div className="flex justify-between font-bold text-lg pt-2">
                     <span>Total</span>
                     <span>{order.total.toLocaleString()} FCFA</span>

@@ -12,10 +12,12 @@ import { OrderFormValues } from "@/utils/orderFormValidation";
 import { handleOrderCreationError } from "@/utils/errorHandler";
 import { useFormPersistence } from "@/hooks/persistence/useFormPersistence";
 import { logger } from "@/utils/logger";
-import { validateCustomerPhone } from "@/utils/validators";
+import { formatCustomerPhone, validateCustomerPhone } from "@/utils/validators";
 import { useTenant } from "@/contexts/TenantContext";
 import { resolveClientThemeStyleTokens, toClientThemeCssVariables } from "@/features/client-theme/styleTokens";
 import { queryKeys } from "@/lib/queryKeys";
+import { quoteCoupon } from "@/services/couponService";
+import { Input } from "@/components/ui/input";
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -27,9 +29,14 @@ interface CheckoutModalProps {
 const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItems, onOrderSuccess }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successOrderId, setSuccessOrderId] = useState<string | null>(null);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponQuote, setCouponQuote] = useState<{ code: string; subtotal: number; discount: number; total: number; phone: string; deliveryMethod: "pickup" | "delivery" | "dine_in" } | null>(null);
+  const [couponError, setCouponError] = useState<string | null>(null);
+  const [couponLoading, setCouponLoading] = useState(false);
+  const couponContextVersion = useRef(0);
   const navigationStarted = useRef(false);
   const { removeDraft } = useFormPersistence("orderForm");
-  const { clientTheme, expressTheme, theme, getTenantLink } = useTenant();
+  const { clientTheme, expressTheme, theme, getTenantLink, restaurant } = useTenant();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const dialogThemeStyle = toClientThemeCssVariables(resolveClientThemeStyleTokens(clientTheme, theme, expressTheme));
@@ -41,6 +48,35 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
     }
     return total + price * cartItem.quantity;
   }, 0);
+  const subtotal = calculateTotal();
+  const appliedQuote = couponQuote?.subtotal === subtotal && couponQuote.code === couponCode.trim().toUpperCase() ? couponQuote : null;
+
+  const invalidateCouponContext = useCallback(() => {
+    couponContextVersion.current += 1;
+    setCouponQuote(null);
+    setCouponError(null);
+  }, []);
+
+  const applyCoupon = async (phone: string, deliveryMethod: "pickup" | "delivery" | "dine_in") => {
+    if (!restaurant?.id || !couponCode.trim()) return;
+    const formattedPhone = formatCustomerPhone(phone);
+    if (!validateCustomerPhone(formattedPhone)) {
+      setCouponError("Saisissez un numéro valide avant d'appliquer le code.");
+      return;
+    }
+    setCouponLoading(true); setCouponError(null); setCouponQuote(null);
+    const contextVersion = couponContextVersion.current;
+    try {
+      const quote = await quoteCoupon(restaurant.id, couponCode, subtotal, deliveryMethod, formattedPhone, cartItems.map(item => item.item.id));
+      if (contextVersion === couponContextVersion.current) {
+        setCouponQuote({ code: couponCode.trim().toUpperCase(), subtotal, discount: quote.discount_amount, total: quote.final_total, phone: formattedPhone, deliveryMethod });
+      }
+    } catch (error) {
+      if (contextVersion !== couponContextVersion.current) return;
+      const detail = error instanceof Error ? error.message : "";
+      setCouponError(/tentatives/i.test(detail) ? "Trop d'essais. Réessayez dans 15 minutes." : /minimum/i.test(detail) ? "Le panier n'atteint pas le minimum requis." : /mode de commande/i.test(detail) ? "Ce code ne s'applique pas à ce mode de commande." : /cette heure/i.test(detail) ? "Ce code n'est pas disponible maintenant." : /panier non eligible/i.test(detail) ? "Ajoutez un plat éligible pour utiliser ce code." : /limite.*client/i.test(detail) ? "Vous avez déjà utilisé ce code." : "Code promo invalide ou expiré.");
+    } finally { setCouponLoading(false); }
+  };
 
   const goToTracking = useCallback(() => {
     if (navigationStarted.current || !successOrderId) return;
@@ -60,6 +96,10 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
   const handleSubmit = async (formData: OrderFormValues & { tableId?: string; tableNumber?: string }) => {
     setIsSubmitting(true);
     try {
+      if (couponCode.trim() && (!appliedQuote || appliedQuote.phone !== formatCustomerPhone(formData.phone) || appliedQuote.deliveryMethod !== formData.deliveryMethod)) {
+        toast.error("Vérifiez votre code promo avant de confirmer.");
+        return;
+      }
       if (!validateCustomerPhone(formData.phone)) {
         toast.error("Vérifiez le numéro et son indicatif.");
         return;
@@ -75,6 +115,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
         deliveryMethod: formData.deliveryMethod,
         tableId: formData.tableId || "",
         tableNumber: formData.tableNumber || "",
+        couponCode: appliedQuote?.code,
+        expectedTotal: appliedQuote?.total,
       };
 
       const result = await createOrder(orderData, cartItems);
@@ -116,11 +158,19 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ isOpen, onClose, cartItem
               <DialogTitle className="text-xl font-semibold tracking-tight text-[var(--client-heading)] sm:text-2xl">Finaliser votre commande</DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
-              <OrderForm cartItems={cartItems} onSubmit={handleSubmit} isSubmitting={isSubmitting} />
+              <OrderForm cartItems={cartItems} onSubmit={handleSubmit} isSubmitting={isSubmitting} onCouponContextChange={invalidateCouponContext}
+                renderCoupon={({ phone, deliveryMethod }) => <div className="space-y-2 rounded-xl border border-[var(--client-border)] bg-[var(--client-soft-surface)] p-4">
+                  <label htmlFor="checkout-coupon" className="text-sm font-medium text-[var(--client-heading)]">Code promo</label>
+                  <div className="flex gap-2"><Input id="checkout-coupon" autoComplete="off" maxLength={32} value={couponCode} placeholder="Votre code" className="min-w-0 border-[var(--client-border)] bg-[var(--client-surface)] text-[var(--client-text)]" onChange={event => { setCouponCode(event.target.value.toUpperCase()); setCouponQuote(null); setCouponError(null); }} />
+                    <Button type="button" variant="outline" disabled={!couponCode.trim() || couponLoading || !restaurant?.id} onClick={() => void applyCoupon(phone, deliveryMethod)} className="shrink-0 border-[var(--client-border)] text-[var(--client-heading)]">{couponLoading ? "Vérification…" : "Appliquer"}</Button></div>
+                  {couponError && <p role="alert" className="text-sm text-[var(--client-accent)]">{couponError}</p>}
+                  {appliedQuote && <p role="status" className="text-sm text-[var(--client-heading)]">Code appliqué : −{appliedQuote.discount.toLocaleString()} FCFA</p>}
+                </div>} />
               <div className="rounded-xl border-t border-[var(--client-border)] bg-[var(--client-soft-surface)] p-4">
+                {appliedQuote && <div className="mb-2 flex items-center justify-between text-sm text-[var(--client-muted)]"><span>Sous-total</span><span>{subtotal.toLocaleString()} FCFA</span></div>}
                 <div className="flex items-center justify-between text-lg font-semibold">
                   <span>Total</span>
-                  <span>{calculateTotal().toLocaleString()} FCFA</span>
+                  <span>{(appliedQuote?.total ?? subtotal).toLocaleString()} FCFA</span>
                 </div>
               </div>
             </div>

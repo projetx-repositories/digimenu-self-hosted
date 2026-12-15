@@ -83,6 +83,7 @@ const AdminOrder: React.FC<AdminOrderProps> = ({ order, onStatusChange, isRealti
             <span className="text-lg font-medium tabular-nums text-slate-950">
               {order.total.toLocaleString("fr-FR")} FCFA
             </span>
+            {(order.discountAmount ?? 0) > 0 && <span className="text-xs text-slate-600">Code {order.couponCode} · −{order.discountAmount!.toLocaleString("fr-FR")} FCFA</span>}
           </div>
         </div>
       </CardHeader>

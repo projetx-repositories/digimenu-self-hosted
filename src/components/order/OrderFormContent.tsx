@@ -39,6 +39,8 @@ interface OrderFormContentProps {
     delivery: boolean;
     dine_in: boolean;
   };
+  renderCoupon?: (context: { phone: string; deliveryMethod: "pickup" | "delivery" | "dine_in" }) => React.ReactNode;
+  onCouponContextChange?: () => void;
 }
 
 const OrderFormContent: React.FC<OrderFormContentProps> = ({
@@ -50,6 +52,8 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   deliverySettings,
   clientId,
   availableMethods,
+  renderCoupon,
+  onCouponContextChange,
 }) => {
   const [stage, setStage] = useState<"details" | "table_scan" | "verification" | "join_pending">("details");
   const [checkingAuthorizations, setCheckingAuthorizations] = useState(false);
@@ -60,6 +64,8 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
   const [searchParams, setSearchParams] = useSearchParams();
   const cartValidation = useMemo(() => validateCart(cartItems), [cartItems]);
   const currentDeliveryMethod = form.watch("deliveryMethod");
+  const customerPhone = form.watch("phone");
+  useEffect(() => { onCouponContextChange?.(); }, [customerPhone, currentDeliveryMethod, onCouponContextChange]);
   const [authorizedTableId, setAuthorizedTableId] = useState<string | null>(null);
   const [locationAuthorizedTableId, setLocationAuthorizedTableId] = useState<string | null>(null);
   const [joinRequestId, setJoinRequestId] = useState<string | null>(null);
@@ -329,6 +335,7 @@ const OrderFormContent: React.FC<OrderFormContentProps> = ({
         availableMethods={availableMethods}
         isSubmitting={isSubmitting}
       />
+      {renderCoupon?.({ phone: customerPhone, deliveryMethod: currentDeliveryMethod })}
       {tableWasScanned && currentDeliveryMethod === "dine_in" && tableContext.isTableOrder && <p role="status" className="rounded-lg border border-[var(--client-border)] bg-[var(--client-soft-surface)] p-3 text-sm text-[var(--client-heading)]">Table {tableContext.tableNumber} reconnue. Continuez pour vérifier votre présence.</p>}
       </>}
 

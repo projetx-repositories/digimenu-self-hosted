@@ -50,6 +50,8 @@ export async function createOrder(
     tableId?: string;
     tableNumber?: string;
     deliveryMethod: "pickup" | "delivery" | "dine_in";
+    couponCode?: string;
+    expectedTotal?: number;
   },
   cartItems: CartItem[]
 ): Promise<{ orderId: string }> {
@@ -119,8 +121,8 @@ export async function createOrder(
 
     const itemsPayload = buildCreateOrderRpcPayload(cartItems);
 
-    const { data, error } = await supabase
-      .rpc("create_order_atomic", {
+    const couponCode = orderData.couponCode?.trim().toUpperCase();
+    const rpcArgs = {
         p_client_id: session.user.id,
         p_customer_name: sanitizedData.name.trim(),
         p_customer_phone: formattedPhone,
@@ -129,8 +131,10 @@ export async function createOrder(
         p_delivery_method: orderData.deliveryMethod,
         p_table_id: orderData.tableId || null,
         p_items: itemsPayload,
-      })
-      .single();
+      };
+    const { data, error } = couponCode
+      ? await supabase.rpc("create_order_with_coupon_atomic", { ...rpcArgs, p_coupon_code: couponCode, p_expected_total: orderData.expectedTotal }).single()
+      : await supabase.rpc("create_order_atomic", rpcArgs).single();
 
     if (error || !data?.order_id) {
       throw error ?? new Error("Commande sans identifiant");
@@ -145,13 +149,15 @@ export async function createOrder(
       address: sanitizedData.address?.trim() || undefined,
       notes: sanitizedData.notes?.trim() || undefined,
       status: "pending",
-      total: cartItems.reduce((total, cartItem) => {
+      total: ("total" in data && typeof data.total === "number") ? data.total : cartItems.reduce((total, cartItem) => {
         const variantTotal = (cartItem.selectedVariants ?? []).reduce(
           (sum, variant) => sum + variant.price,
           0,
         );
         return total + ((cartItem.item.price + variantTotal) * cartItem.quantity);
       }, 0),
+      discountAmount: "discount_amount" in data && typeof data.discount_amount === "number" ? data.discount_amount : 0,
+      couponCode: couponCode || undefined,
       delivery_method: orderData.deliveryMethod,
       table_number: orderData.tableNumber || undefined,
       createdAt: new Date().toISOString(),

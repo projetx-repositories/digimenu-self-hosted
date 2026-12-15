@@ -1,8 +1,8 @@
 
 import { Order } from '@/types/order';
 import { logger } from './logger';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { jsPDF } from 'jspdf';
+import { autoTable } from 'jspdf-autotable';
 
 export interface ExportOptions {
   format: 'csv' | 'json' | 'pdf';

@@ -27,19 +27,27 @@ jobs:
         with:
           node-version: '20'
           cache: npm
-      - name: Verify source and release version
-        id: release
+      - name: Verify exported source
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/verified-release"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/verified-release"
           node scripts/verify-self-hosted-export.mjs "$RUNNER_TEMP/verified-release"
-          npm ci
-          npx tsc -p tsconfig.app.json --noEmit
-          npm run lint
+      - name: Install release dependencies
+        run: npm ci
+      - name: Check release TypeScript
+        run: npx tsc -p tsconfig.app.json --noEmit
+      - name: Lint release
+        run: npm run lint
+      - name: Build release frontend
+        run: |
           npm run build
           test -f dist/index.html
-          version="$(sed -n 's/^DIGIMENU_RELEASE=//p' deploy/self-hosted/versions.env)"
+      - name: Verify release version
+        id: release
+        run: |
+          set -euo pipefail
+          version="$(sed -n 's/^DIGIMENU_RELEASE=//p' deploy/self-hosted/versions.env | tr -d '\r')"
           test -n "$version" && test "$version" != '0.0.0-local'
           test "$RELEASE_TAG" = "v$version"
           echo "version=$version" >> "$GITHUB_OUTPUT"

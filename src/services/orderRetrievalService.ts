@@ -9,18 +9,7 @@ export async function getOrders(): Promise<Order[]> {
     const { data, error } = await supabase
       .from('orders')
       .select(`
-        id,
-        customer_name,
-        customer_phone,
-        address,
-        notes,
-        client_id,
-        total,
-        status,
-        delivery_method,
-        table_number,
-        dine_in_approval_status,
-        created_at,
+        *,
         order_items (
           id,
           menu_item_id,
@@ -51,18 +40,7 @@ export async function getOrderById(orderId: string): Promise<Order | null> {
     const { data, error } = await supabase
       .from('orders')
       .select(`
-        id,
-        customer_name,
-        customer_phone,
-        address,
-        notes,
-        client_id,
-        total,
-        status,
-        delivery_method,
-        table_number,
-        dine_in_approval_status,
-        created_at,
+        *,
         order_items (
           id,
           menu_item_id,
@@ -94,18 +72,7 @@ export async function getOrdersByClientId(clientId: string, orderIds: string[]):
     const { data, error } = await supabase
       .from('orders')
       .select(`
-        id,
-        customer_name,
-        customer_phone,
-        address,
-        notes,
-        client_id,
-        total,
-        status,
-        delivery_method,
-        table_number,
-        dine_in_approval_status,
-        created_at,
+        *,
         order_items (
           id,
           menu_item_id,

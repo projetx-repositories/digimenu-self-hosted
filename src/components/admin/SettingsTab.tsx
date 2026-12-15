@@ -1,7 +1,8 @@
 import React from "react";
 import { Tab } from "@headlessui/react";
 import { useQuery } from "@tanstack/react-query";
-import { Store, Truck } from "lucide-react";
+import { Store, Truck, TicketPercent } from "lucide-react";
+import CouponsTab from "./CouponsTab";
 import DeliverySettingsTab from "./DeliverySettingsTab";
 import RestaurantTab from "./RestaurantTab";
 import SettingsLoadingSkeleton from "./SettingsLoadingSkeleton";
@@ -29,7 +30,7 @@ const SettingsTab: React.FC = () => {
   return (
     <div data-settings-shell="true" className="space-y-6">
       <Tab.Group>
-        <Tab.List aria-label="Sections des paramètres" className="grid grid-cols-2 gap-1 rounded-lg border border-border bg-card p-1 sm:inline-flex">
+        <Tab.List aria-label="Sections des paramètres" className="grid grid-cols-1 gap-1 rounded-lg border border-border bg-card p-1 sm:inline-flex">
           <Tab data-settings-tab="order-modes" className={({ selected }) => tabClasses(selected)}>
             <Truck className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Modes de commande
@@ -37,6 +38,10 @@ const SettingsTab: React.FC = () => {
           <Tab data-settings-tab="restaurant-profile" className={({ selected }) => tabClasses(selected)}>
             <Store className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
             Mon restaurant
+          </Tab>
+          <Tab data-settings-tab="coupons" className={({ selected }) => tabClasses(selected)}>
+            <TicketPercent className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+            Codes promo
           </Tab>
         </Tab.List>
 
@@ -60,6 +65,7 @@ const SettingsTab: React.FC = () => {
               <RestaurantTab restaurant={restaurant} />
             )}
           </Tab.Panel>
+          <Tab.Panel><CouponsTab /></Tab.Panel>
         </Tab.Panels>
       </Tab.Group>
     </div>

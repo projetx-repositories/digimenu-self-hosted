@@ -11,9 +11,11 @@ interface OrderFormProps {
   cartItems: CartItem[];
   onSubmit: (values: OrderFormValues & { tableId?: string; tableNumber?: string }) => void;
   isSubmitting?: boolean;
+  renderCoupon?: (context: { phone: string; deliveryMethod: "pickup" | "delivery" | "dine_in" }) => React.ReactNode;
+  onCouponContextChange?: () => void;
 }
 
-const OrderForm: React.FC<OrderFormProps> = ({ cartItems, onSubmit, isSubmitting = false }) => {
+const OrderForm: React.FC<OrderFormProps> = ({ cartItems, onSubmit, isSubmitting = false, renderCoupon, onCouponContextChange }) => {
   return (
     <OrderFormProvider>
       {({ form, tableContext, deliverySettings, clientId, clientError, retryClient, isLoading, availableMethods }) => {
@@ -49,6 +51,8 @@ const OrderForm: React.FC<OrderFormProps> = ({ cartItems, onSubmit, isSubmitting
             deliverySettings={deliverySettings}
             clientId={clientId}
             availableMethods={availableMethods}
+            renderCoupon={renderCoupon}
+            onCouponContextChange={onCouponContextChange}
           />
         );
       }}

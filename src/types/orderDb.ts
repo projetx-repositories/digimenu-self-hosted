@@ -18,6 +18,9 @@ export interface OrderFromDb {
   notes: string | null;
   client_id: string;
   total: number;
+  subtotal?: number | null;
+  discount_amount?: number;
+  coupon_code?: string | null;
   status: string;
   delivery_method: string;
   table_number: string | null;

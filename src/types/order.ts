@@ -25,6 +25,9 @@ export interface Order {
   notes?: string;
   status: OrderStatus;
   total: number;
+  subtotal?: number;
+  discountAmount?: number;
+  couponCode?: string;
   items: OrderItem[];
   delivery_method?: 'pickup' | 'delivery' | 'dine_in'; // Ajout du mode de livraison
   table_number?: string; // Ajout du numéro de table
