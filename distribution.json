@@ -1,7 +1,7 @@
 {
   "edition": "self_hosted",
-  "releaseVersion": "1.0.17",
-  "sourceRevision": "2a21ac682260a31d22ebb3ac0544162175050811",
+  "releaseVersion": "1.0.18",
+  "sourceRevision": "9b0e146c8a4c76ecaaed33b4c21b08e5bfc781cd",
   "files": [
     {
       "path": ".dockerignore",
@@ -81,7 +81,7 @@
     },
     {
       "path": "deploy/self-hosted/versions.env",
-      "sha256": "c5b0f56f4187f86e93e3b0aa5a100b7a3baef340eea3f23208a0c27e7fe8032a"
+      "sha256": "195fd5a88d511facc9f5fc00ca431cddd47871014f638c27efa2cc8f275e1ff3"
     },
     {
       "path": "deploy/self-hosted/web/40-generate-runtime-config.sh",
@@ -433,7 +433,7 @@
     },
     {
       "path": "src/components/admin/OrdersTab.tsx",
-      "sha256": "cc7cce169d07d2b24d0c8eeb6a0530a091132d828a49d00ac7481e83357c9cbe"
+      "sha256": "60d7cd2ca7a0899522f22bc8a21f103e39bb92b277dd2280f9310421186d45d1"
     },
     {
       "path": "src/components/admin/OrderStatusBadge.tsx",
@@ -445,7 +445,7 @@
     },
     {
       "path": "src/components/admin/RestaurantOnboardingTour.tsx",
-      "sha256": "cd4c6ee22a351f12ca938473bee7621e00a2981a602f94cdd5d9e642b985c531"
+      "sha256": "c778620ce0f6f388a53a7dbed753dad709b23a7e21238f563d47452abfb2809c"
     },
     {
       "path": "src/components/admin/RestaurantTab.tsx",

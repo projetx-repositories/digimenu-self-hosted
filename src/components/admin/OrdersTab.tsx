@@ -272,7 +272,7 @@ const OrdersTab: React.FC<OrdersTabProps> = ({
         <div className="mt-3 flex justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" disabled={filteredOrders.length === 0} className="min-h-11 w-full sm:w-auto">
+              <Button data-onboarding="orders-export" variant="outline" disabled={filteredOrders.length === 0} className="min-h-11 w-full sm:w-auto">
                 <Download className="h-4 w-4" />
                 <span>Exporter ({filteredOrders.length})</span>
                 <ChevronDown className="h-3 w-3" />
